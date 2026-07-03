@@ -1,258 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Jad Assaf — jad.moe</title>
 
-<link rel="stylesheet" href="style.css">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+<head>
+    <meta charset="UTF-8">
+    <title>Jad Assaf — jad.moe</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
 
 </head>
+
 <body>
 
-<header class="banner"></header>
+    <header class="banner"></header>
+
+    <nav class="nav">
+        <a href="index.html" class="active">Home</a>
+        <a href="blog.html">Blog</a>
+    </nav>
+
+    <main>
+
+        <section class="hero">
+
+            <h1>Jad Assaf</h1>
+
+            <p>Systems Software Engineer</p>
+
+            <p>
+                I build compilers, low-level execution runtimes, and systems software.
+                My focus is hardware-aligned code, and low-latency optimization
+            </p>
+
+        </section>
+
+        <section class="contact">
+
+            <p>GitHub:
+                <a href="https://github.com/jadmmu" target="_blank">
+                    @jadmmu
+                </a>
+            </p>
+
+            <p id="email" onclick="copyEmail()">
+                Email: Assaf.jad230 [at] gmail (dot) com
+            </p>
+
+            <span id="copied">Copied to clipboard</span>
 
-<nav class="nav">
-<a href="index.html" class="active">Home</a>
-<a href="blog.html">Blog</a>
-</nav>
+            <a class="resume-btn" href="resume.pdf" target="_blank">
+                Resume
+            </a>
 
-<main>
+        </section>
 
-<section class="hero">
 
-<h1>Jad Assaf</h1>
+        <section class="portfolio">
 
-<p>DevOps & Systems Engineer | Information Systems Student</p>
+            <h2>Portfolio</h2>
 
-<p>
-Hi, my name is Jad. I am an Information Systems student at Youngstown State University.
-I focus on low-level systems programming, compilers, and operating system internals.
-</p>
+            <div class="project">
+                <h3>
+                    <span style="color: #888; font-size: 0.85em; font-weight: normal;">WIP //</span> haskompile
+                </h3>
+                <p>
+                    A ahead-of-time compiler written in Haskell that parses a custom language and targets LLVM IR to
+                    generate
+                    native executable binaries. Built to master functional compiler design, AST optimization passes, and
+                    native
+                    code generation.
+                </p>
+                <div class="badges">
+                    <span class="haskell">Haskell</span>
+                    <span class="llvm">LLVM</span>
+                    <span class="compiler">Compiler Architecture</span>
+                </div>
+            </div>
 
-</section>
+            <div class="project">
+                <h3>
+                    <a href="https://github.com/jadmmu/murasaki-cc" target="_blank">
+                        murasaki-cc ↗
+                    </a>
+                </h3>
+                <p>
+                    A tiny Compiler written in C that emits C code made to learn more about how compilers work and what
+                    goes
+                    into building one.
+                </p>
+                <div class="badges">
+                    <span class="c">C</span>
+                    <span class="compiler">Compiler Architecture</span>
+                </div>
+            </div>
 
-<section class="contact">
+            <div class="project">
+                <h3>
+                    <a href="https://github.com/jadmmu/IOCTL-kernel-driver" target="_blank">
+                        Windows IOCTL Kernel Driver ↗
+                    </a>
+                </h3>
+                <p>
+                    A kernel-mode execution driver exploring direct user-to-kernel mode communication layers, Ring 0
+                    memory
+                    spaces, explicit thread synchronization primitives, and virtual-to-physical memory barriers.
+                </p>
+                <div class="badges">
+                    <span class="cpp">C++</span>
+                    <span class="kernel">Kernel Programming</span>
+                </div>
+            </div>
 
-<p>GitHub:
-<a href="https://github.com/squallstrings" target="_blank">
-@squallstrings
-</a>
-</p>
+            <div class="project">
+                <h3>dots-figs</h3>
+                <p>
+                    My Neovim config files. I still have yet to add the dot files from my laptops arch install.
+                </p>
+                <div class="badges">
+                    <span class="lua">Lua</span>
+                    <span class="linux">Linux</span>
+                </div>
+            </div>
 
-<p id="email" onclick="copyEmail()">
-Email: Assaf.jad230 [at] gmail (dot) com
-</p>
+        </section>
 
-<span id="copied">Copied to clipboard</span>
+    </main>
 
-<a class="resume-btn" href="resume.pdf" target="_blank">
-Resume
-</a>
 
-</section>
+    <footer class="social">
 
+        <a href="https://github.com/jadmmu" target="_blank">GitHub</a>
 
-<section class="portfolio">
+        <a href="https://x.com/squallstrings">X</a>
 
-<h2>Portfolio</h2>
+        <a href="https://www.linkedin.com/in/jad-assaf-6964b93a0/">LinkedIn</a>
 
+    </footer>
 
-<div class="project">
 
-<h3>
-<a href="https://github.com/squallstrings/murasaki-cc" target="_blank">
-murasaki-cc ↗
-</a>
-</h3>
+    <script>
 
-<p>
-Experimental C compiler implementing tokenization, parsing,
-AST generation, and code generation. Built to explore
-compiler architecture and low-level systems programming.
-</p>
+        function copyEmail() {
 
-<div class="badges">
-<span class="c">C</span>
-<span class="linux">Compiler</span>
-</div>
+            navigator.clipboard.writeText("assaf.jad230@gmail.com")
 
-</div>
+            const msg = document.getElementById("copied")
 
+            msg.style.opacity = "1"
 
+            setTimeout(() => msg.style.opacity = "0", 1400)
 
-<div class="project">
+        }
 
-<h3>
-<a href="https://github.com/squallstrings/jsh" target="_blank">
-jsh ↗
-</a>
-</h3>
-
-<p>
-Unix-style shell written in C implementing command parsing,
-process spawning, pipes, and environment management.
-Built to explore process control and operating system interfaces.
-</p>
-
-<div class="badges">
-<span class="c">C</span>
-<span class="linux">Linux</span>
-</div>
-
-</div>
-
-
-
-<div class="project">
-
-<h3>
-<a href="https://github.com/squallstrings/IOCTL-kernel-driver" target="_blank">
-IOCTL Kernel Driver
-</a>
-</h3>
-
-<p>
-Windows kernel-mode driver written in C++ exploring IOCTL communication,
-memory access, and user–kernel boundaries.
-</p>
-
-<div class="badges">
-<span class="cpp">C++</span>
-</div>
-
-</div>
-
-
-
-<div class="project">
-
-<h3>
-<a href="https://github.com/squallstrings/kyubey-scan" target="_blank">
-kyubey-scan
-</a>
-</h3>
-
-<p>
-Lightweight port scanner written in C++ focused on socket behavior,
-threading, and network enumeration.
-</p>
-
-<div class="badges">
-<span class="cpp">C++</span>
-</div>
-
-</div>
-
-
-
-<div class="project">
-
-<h3>
-<a href="https://github.com/squallstrings/Cedar" target="_blank">
-Cedar
-</a>
-</h3>
-
-<p>
-Python macro input recorder capable of capturing and replaying
-complex input sequences for automation and testing.
-</p>
-
-<div class="badges">
-<span class="python">Python</span>
-</div>
-
-</div>
-
-
-
-<div class="project">
-
-<h3>dots-figs</h3>
-
-<p>
-Personal Arch Linux dotfiles including Neovim Lua configuration
-and Hyprland desktop environment setup.
-</p>
-
-<div class="badges">
-<span class="lua">Lua</span>
-<span class="linux">Linux</span>
-</div>
-
-</div>
-
-
-
-<div class="project">
-
-<h3>Hospital Backend Mock</h3>
-
-<p>
-Containerized backend stack with monitoring and metrics using
-Prometheus, Grafana, Postgres, Nginx, and Bash.
-</p>
-
-<div class="badges">
-<span class="linux">Linux</span>
-<span class="docker">Docker</span>
-<span class="postgres">Postgres</span>
-<span class="bash">Bash</span>
-<span class="nginx">Nginx</span>
-</div>
-
-</div>
-
-
-
-<div class="project">
-
-<h3>Synge</h3>
-
-<p>
-Reimplemented selected standard library abstractions
-to explore memory allocation strategies and ownership
-boundaries in Rust.
-</p>
-
-<div class="badges">
-<span class="rust">Rust</span>
-</div>
-
-</div>
-
-</section>
-
-</main>
-
-
-<footer class="social">
-
-<a href="https://github.com/squallstrings" target="_blank">GitHub</a>
-
-<a href="https://x.com/squallstrings">X</a>
-
-<a href="https://www.linkedin.com/in/jad-assaf-6964b93a0/">LinkedIn</a>
-
-</footer>
-
-
-<script>
-
-function copyEmail() {
-
-navigator.clipboard.writeText("assaf.jad230@gmail.com")
-
-const msg = document.getElementById("copied")
-
-msg.style.opacity = "1"
-
-setTimeout(() => msg.style.opacity = "0", 1400)
-
-}
-
-</script>
+    </script>
 
 </body>
+
 </html>
