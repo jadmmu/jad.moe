@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="assets/images/tabicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects — Jad Assaf</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="banner"></header>
+
+    <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="research.html">Research</a>
+        <a href="projects.html" class="active">Projects</a>
+        <a href="blog.html">Blog</a>
+    </nav>
+
+    <main>
+        <h1>Projects</h1>
+
+        <div class="filter-tags" style="margin: 2rem 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="compiler">Compiler</button>
+            <button class="filter-btn" data-filter="kernel">Kernel</button>
+            <button class="filter-btn" data-filter="systems">Systems</button>
+            <button class="filter-btn" data-filter="graphics">Graphics</button>
+        </div>
+
+        <div class="projects-grid">
+            <div class="project" data-tags="graphics">
+                <h3><a href="https://github.com/jadmmu/aquadesic" target="_blank">AQUADESIC</a></h3>
+                <p>
+                    GPU-accelerated Weakly Compressible Smoothed Particle Hydrodynamics (WCSPH) solver for real-time
+                    computational fluid dynamics. OpenGL compute shaders with 12,000+ particles at 60 FPS.
+                </p>
+                <p style="color: #7D8795; font-size: 0.9em; margin-top: 1rem;">
+                    Features: Spatial hashing (O(N) neighbor search), GPU-parallel bitonic sorting, implicit boundary handling,
+                    Tait equation of state, real-time parameter manipulation.
+                </p>
+                <div class="badges">
+                    <span class="cpp">C++</span>
+                    <span class="compiler">OpenGL</span>
+                    <span class="kernel">Compute Shaders</span>
+                </div>
+            </div>
+
+            <div class="project" data-tags="compiler">
+                <h3><span style="color: #7D8795; font-size: 0.85em; font-weight: normal;">WIP</span> phi</h3>
+                <p>
+                    Formally verified LISP compiler in Lean 4. Proving semantic equivalence between source AST
+                    and stack bytecode using dependent types. Compiler correctness theorem eliminates optimization bugs.
+                </p>
+                <p style="color: #7D8795; font-size: 0.9em; margin-top: 1rem;">
+                    Status: Core compilation pipeline complete. Working on stack machine execution semantics
+                    and proof infrastructure (lemmas, induction strategy).
+                </p>
+                <div class="badges">
+                    <span class="haskell">Lean 4</span>
+                    <span class="compiler">Formal Verification</span>
+                </div>
+            </div>
+
+            <div class="project" data-tags="compiler">
+                <h3><span style="color: #7D8795; font-size: 0.85em; font-weight: normal;">WIP</span> haskompile</h3>
+                <p>
+                    Ahead-of-time compiler in Haskell targeting LLVM IR for native executable generation.
+                    Exploring functional compiler design, AST optimization passes, and LLVM backend integration.
+                </p>
+                <p style="color: #7D8795; font-size: 0.9em; margin-top: 1rem;">
+                    Features: Lexical analysis, recursive descent parser, type inference, IR generation,
+                    optimization passes, LLVM code generation.
+                </p>
+                <div class="badges">
+                    <span class="haskell">Haskell</span>
+                    <span class="llvm">LLVM</span>
+                    <span class="compiler">Compiler Architecture</span>
+                </div>
+            </div>
+
+            <div class="project" data-tags="compiler">
+                <h3><a href="https://github.com/jadmmu/murasaki-cc" target="_blank">murasaki-cc</a></h3>
+                <p>
+                    Minimal C-to-C compiler implementation for studying lexical analysis, parsing,
+                    and code generation fundamentals. Hand-written lexer and recursive descent parser.
+                </p>
+                <p style="color: #7D8795; font-size: 0.9em; margin-top: 1rem;">
+                    Features: Tokenization, AST construction, symbol tables, basic type checking,
+                    C code emission.
+                </p>
+                <div class="badges">
+                    <span class="c">C</span>
+                    <span class="compiler">Compiler Architecture</span>
+                </div>
+            </div>
+
+            <div class="project" data-tags="kernel systems">
+                <h3><a href="https://github.com/jadmmu/IOCTL-kernel-driver" target="_blank">Windows IOCTL Kernel Driver</a></h3>
+                <p>
+                    Kernel-mode driver exploring user-kernel communication via IOCTL, Ring 0 memory management,
+                    thread synchronization primitives, and virtual-to-physical memory translation.
+                </p>
+                <p style="color: #7D8795; font-size: 0.9em; margin-top: 1rem;">
+                    Techniques: Direct kernel object manipulation, MDL operations, IRQL management,
+                    spinlock synchronization, physical memory access.
+                </p>
+                <div class="badges">
+                    <span class="cpp">C++</span>
+                    <span class="kernel">Kernel Programming</span>
+                </div>
+            </div>
+
+            <div class="project" data-tags="systems">
+                <h3>dots-figs</h3>
+                <p>
+                    Neovim configuration and Arch Linux dotfiles. Custom LSP setup, tree-sitter integration,
+                    and optimized development workflow.
+                </p>
+                <div class="badges">
+                    <span class="lua">Lua</span>
+                    <span class="linux">Linux</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="social">
+        <a href="https://github.com/jadmmu" target="_blank">GitHub</a>
+        <a href="https://x.com/squallstrings" target="_blank">X</a>
+        <a href="https://www.linkedin.com/in/jad-assaf-6964b93a0/" target="_blank">LinkedIn</a>
+    </footer>
+
+    <script>
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const projects = document.querySelectorAll('.project');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                projects.forEach(project => {
+                    if (filter === 'all' || project.dataset.tags.includes(filter)) {
+                        project.style.display = 'block';
+                    } else {
+                        project.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+    <title>Jad Assaf</title>
+    <link>https://jad.moe</link>
+    <description>Systems software, compilers, and low-level programming</description>
+    <atom:link href="https://jad.moe/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+        <title>The Verification Gap: Building a Proven-Correct Compiler in Lean 4</title>
+        <link>https://jad.moe/posts/2024-07-25-phi-verification-gap.html</link>
+        <pubDate>2024-07-25</pubDate>
+        <description>The Verification Gap: Building a Proven-Correct Compiler in Lean 4</description>
+    </item>
+</channel>
+</rss>

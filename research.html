@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="assets/images/tabicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research — Jad Assaf</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="banner"></header>
+
+    <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="research.html" class="active">Research</a>
+        <a href="projects.html">Projects</a>
+        <a href="blog.html">Blog</a>
+    </nav>
+
+    <main>
+        <h1>Research</h1>
+
+        <p style="color: #B4BCC8; margin-top: 1rem;">
+            Research in computational physics, compiler verification, and high-performance systems programming.
+        </p>
+
+        <section style="margin-top: 3rem;">
+            <h2>Current Research</h2>
+
+            <div class="project">
+                <h3>GPU-Accelerated Fluid Dynamics</h3>
+                <p>
+                    AQUADESIC: Weakly Compressible Smoothed Particle Hydrodynamics (WCSPH) solver
+                    using OpenGL compute shaders. Real-time CFD visualization with 12,000+ particles,
+                    spatial hashing for O(N) neighbor search, and implicit boundary handling.
+                </p>
+                <div style="margin-top: 1.5rem;">
+                    <a href="assets/aquadesic_thesis.pdf" target="_blank" style="color: #74a7f5; font-size: 0.95rem;">View Full Thesis (PDF)</a>
+                </div>
+            </div>
+
+            <div class="project">
+                <h3>Formally Verified Compiler Construction</h3>
+                <p>
+                    phi: Mathematically proven LISP compiler in Lean 4. Using dependent types to verify
+                    semantic equivalence between source trees and stack bytecode. Proving compiler_correct
+                    theorem eliminates entire classes of optimization bugs.
+                </p>
+            </div>
+        </section>
+
+        <section style="margin-top: 3rem;">
+            <h2>Areas of Interest</h2>
+
+            <div class="project">
+                <h3>Computational Physics</h3>
+                <p>
+                    Particle-based simulation methods (SPH, DEM), numerical integration schemes,
+                    GPU parallel algorithms for physics computation, real-time rendering techniques.
+                </p>
+            </div>
+
+            <div class="project">
+                <h3>Compiler Architecture</h3>
+                <p>
+                    Formal verification with proof assistants, LLVM IR optimization, AST transformation,
+                    type system implementation, code generation strategies.
+                </p>
+            </div>
+
+            <div class="project">
+                <h3>Low-Latency C++</h3>
+                <p>
+                    Lock-free data structures, memory ordering semantics, cache-aware algorithm design,
+                    branch prediction optimization, SIMD vectorization.
+                </p>
+            </div>
+
+            <div class="project">
+                <h3>Graphics Programming</h3>
+                <p>
+                    OpenGL compute shaders, GPU-resident data structures, screen-space rendering,
+                    particle system optimization, real-time physics visualization.
+                </p>
+            </div>
+        </section>
+
+        <section style="margin-top: 3rem;">
+            <h2>Current Reading</h2>
+            <ul style="color: #B4BCC8; line-height: 2;">
+                <li>C++ Concurrency in Action — Williams</li>
+                <li>Theory of Ordinary Differential Equations</li>
+                <li>States of Matter — David Goodstein</li>
+                <li>Operating Systems: Three Easy Pieces (OSTEP)</li>
+                <li>Various papers on SPH, GPU compute, compiler verification, and numerical methods</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="social">
+        <a href="https://github.com/jadmmu" target="_blank">GitHub</a>
+        <a href="https://x.com/squallstrings" target="_blank">X</a>
+        <a href="https://www.linkedin.com/in/jad-assaf-6964b93a0/" target="_blank">LinkedIn</a>
+    </footer>
+</body>
+</html>
