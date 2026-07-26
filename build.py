@@ -21,6 +21,7 @@ TEMPLATE_TOP = """<!DOCTYPE html>
         <a href="../index.html">Home</a>
         <a href="../about.html">About</a>
         <a href="../research.html">Research</a>
+        <a href="../interests.html">Interests</a>
         <a href="../projects.html">Projects</a>
         <a href="../blog.html" class="active">Blog</a>
     </nav>
@@ -154,6 +155,7 @@ BLOG_TEMPLATE_TOP = """<!DOCTYPE html>
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="research.html">Research</a>
+        <a href="interests.html">Interests</a>
         <a href="projects.html">Projects</a>
         <a href="blog.html" class="active">Blog</a>
     </nav>
@@ -187,6 +189,7 @@ with open("blog.html", "w", encoding='utf-8') as blog:
 
 def generate_rss(posts):
     rss = '''<?xml version="1.0" encoding="UTF-8" ?>
+<?xml-stylesheet type="text/xsl" href="rss.xsl"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
     <title>Jad Assaf</title>

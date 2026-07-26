@@ -14,6 +14,7 @@
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="research.html">Research</a>
+        <a href="interests.html">Interests</a>
         <a href="projects.html" class="active">Projects</a>
         <a href="blog.html">Blog</a>
     </nav>
@@ -48,18 +49,20 @@
             </div>
 
             <div class="project" data-tags="compiler">
-                <h3><span style="color: #7D8795; font-size: 0.85em; font-weight: normal;">WIP</span> phi</h3>
+                <h3>phi</h3>
                 <p>
-                    Formally verified LISP compiler in Lean 4. Proving semantic equivalence between source AST
-                    and stack bytecode using dependent types. Compiler correctness theorem eliminates optimization bugs.
+                    Formally verified LISP compiler in Lean 4. Proves semantic equivalence between source AST
+                    and stack bytecode using dependent types. compiler_correct theorem eliminates optimization bugs.
                 </p>
                 <p style="color: #7D8795; font-size: 0.9em; margin-top: 1rem;">
-                    Status: Core compilation pipeline complete. Working on stack machine execution semantics
-                    and proof infrastructure (lemmas, induction strategy).
+                    Status: Complete. Zero <code>sorry</code>, zero <code>admit</code>.
                 </p>
                 <div class="badges">
                     <span class="haskell">Lean 4</span>
                     <span class="compiler">Formal Verification</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <a href="assets/phi.pdf" target="_blank" style="color: #74a7f5; font-size: 0.95rem;">View Full Report (PDF)</a>
                 </div>
             </div>
 
