@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>---</title>
+    <link rel="icon" type="image/png" href="../assets/images/tabicon.png">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+</head>
+<body>
+    <header class="banner"></header>
+    <nav class="nav">
+        <a href="../index.html">Home</a>
+        <a href="../about.html">About</a>
+        <a href="../research.html">Research</a>
+        <a href="../interests.html">Interests</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../blog.html" class="active">Blog</a>
+    </nav>
+    <main>
+        <article>
+            <h1>---</h1>
+            <p style="color: #7D8795; margin-bottom: 0.5rem;">title: "Two Definitions, One Use: Building SSA in a Haskell Compiler" • 14 min read</p>
+                        <nav class="toc">
+<h3>Table of Contents</h3>
+<ul>
+<li><a href="#the-problem-concretely">The problem, concretely</a></li>
+<li><a href="#the-catch">The catch</a></li>
+<li><a href="#dominance">Dominance</a></li>
+<li><a href="#dominance-frontiers">Dominance frontiers</a></li>
+<li><a href="#placing-the-nodes">Placing the nodes</a></li>
+<li><a href="#computing-the-tree-without-computing-dominator-sets">Computing the tree without computing dominator sets</a></li>
+<li><a href="#renaming">Renaming</a></li>
+<li><a href="#semi-pruned-placement">Semi-pruned placement</a></li>
+<li><a href="#the-result">The result</a></li>
+<li><a href="#testing-something-you-are-not-sure-you-understand">Testing something you are not sure you understand</a></li>
+<li><a href="#a-bug-it-found-for-real">A bug it found for real</a></li>
+<li><a href="#what-it-bought">What it bought</a></li>
+</ul>
+</nav>
+
+            <h2 id="tags-compilers-haskell-ssa-static-analysis">tags: [compilers, haskell, ssa, static-analysis]</h2>
+<p>I have been writing a compiler in Haskell for a small statically typed language.
+It parses, it type checks, it builds SSA form, it optimises, and it emits LLVM
+IR that clang turns into a native binary. This post is about the SSA part,
+because it is the piece that made everything after it cheap, and the piece that
+felt like real compiler engineering rather than bookkeeping.</p>
+<p>The short version: I lowered <code>&amp;&amp;</code> to branches, which quietly created a variable
+with two definitions reaching one use, and fixing that properly is the entire
+reason SSA exists.</p>
+<h2 id="the-problem-concretely">The problem, concretely</h2>
+<p>My language has short-circuit <code>&amp;&amp;</code>. That means <code>f() &amp;&amp; g()</code> must not call <code>g()</code>
+when <code>f()</code> returns false. You cannot express that as a single instruction, so
+the lowering turns it into control flow. Here is what my compiler emits for
+<code>return side(a) &amp;&amp; side(b);</code> before SSA:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">fn</span><span class="w"> </span><span class="s">both(a:</span><span class="w"> </span><span class="s">int,</span><span class="w"> </span><span class="s">b:</span><span class="w"> </span><span class="s">int)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">b0</span><span class="p">:</span>
+<span class="w">    </span><span class="c">%1 = call side(a)</span>
+<span class="w">    </span><span class="c">%0 = %1</span>
+<span class="w">    </span><span class="n">br</span><span class="w"> </span><span class="c">%1 ? b1 : b2</span>
+<span class="w">  </span><span class="n">b1</span><span class="p">:</span>
+<span class="w">    </span><span class="c">%2 = call side(b)</span>
+<span class="w">    </span><span class="c">%0 = %2</span>
+<span class="w">    </span><span class="n">jmp</span><span class="w"> </span><span class="n">b2</span>
+<span class="w">  </span><span class="n">b2</span><span class="p">:</span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="c">%0</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>This is correct. <code>side(b)</code> only runs when the left side was true, which is what
+short-circuiting means. But look at <code>%0</code>. It is assigned in <code>b0</code> and assigned
+again in <code>b1</code>, and then read in <code>b2</code>. Two definitions reach one use.</p>
+<p>That single fact is what makes optimization hard. Suppose I want to know whether
+<code>%0</code> is a constant. I cannot answer by looking at the instruction that defines
+it, because there is no such instruction — there are two, and which one applies
+depends on a branch taken at runtime. Every analysis has to carry around "the
+set of definitions that might reach here," and that set has to be computed with
+a dataflow fixpoint, and it has to be recomputed every time a pass changes
+anything.</p>
+<p>Static Single Assignment form removes the problem by fiat: every name is
+assigned exactly once. Then "the definition of <code>%0</code>" is a well formed phrase,
+and def-use chains are just pointers.</p>
+<h2 id="the-catch">The catch</h2>
+<p>If every name is assigned once, what do you do at <code>b2</code>, where control arrives
+from two blocks carrying two different values?</p>
+<p>You invent an instruction. A $\phi$ function takes one argument per incoming
+edge and evaluates to whichever argument corresponds to the edge actually
+taken:</p>
+<div class="codehilite"><pre><span></span><code><span class="w">  </span><span class="n">b2</span><span class="p">:</span>
+<span class="w">    </span><span class="c">%0.2 = phi [b0: %0.0, b1: %0.1]</span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="c">%0.2</span>
+</code></pre></div>
+
+<p>That is the same program, in SSA. <code>%0.0</code> and <code>%0.1</code> are each assigned once,
+<code>%0.2</code> is assigned once, and every use has exactly one definition.</p>
+<p>$\phi$ is not a real machine instruction. It is a notation for "the value
+depends on how you got here," and the backend eventually destroys it by
+inserting copies on the incoming edges. But between construction and codegen,
+it lets every pass pretend the program is a simple dataflow graph.</p>
+<p>The interesting question is where to put them. Naively you could put a $\phi$
+for every variable at every join point, which is correct and produces a
+staggering amount of garbage. The right answer is a graph property called the
+dominance frontier.</p>
+<h2 id="dominance">Dominance</h2>
+<p>Fix a control flow graph with entry node $r$.</p>
+<p>A node $d$ <strong>dominates</strong> node $n$, written $d \mathbin{\mathrm{dom}} n$, if every path from
+$r$ to $n$ passes through $d$. Every node dominates itself. $d$ <strong>strictly
+dominates</strong> $n$ if $d \mathbin{\mathrm{dom}} n$ and $d \neq n$.</p>
+<p>Dominance matters here because of one observation: if $d$ dominates $n$, then a
+value computed in $d$ is guaranteed to be available at $n$. There is no way to
+reach $n$ without having executed $d$. So a definition in $d$ needs no $\phi$ at
+$n$ — there is nothing to merge with.</p>
+<p>The dominance relation forms a tree. Every node except the entry has a unique
+<strong>immediate dominator</strong> $\mathrm{idom}(n)$: the strict dominator of $n$ that is
+dominated by every other strict dominator of $n$. Equivalently, the closest one.</p>
+<h2 id="dominance-frontiers">Dominance frontiers</h2>
+<p>The frontier is where dominance stops:</p>
+<p>$$
+DF(n) = {\, m \;\mid\; \exists\, p \in \mathrm{pred}(m),\; n \mathbin{\mathrm{dom}} p \;\wedge\; n \not\mathbin{\mathrm{sdom}} m \,}
+$$</p>
+<p>In words: $m$ is in the frontier of $n$ if $n$ dominates some predecessor of
+$m$, but does not strictly dominate $m$ itself. These are exactly the nodes
+where control flow originating in $n$ merges with control flow that avoided
+$n$ — the first places where a value defined in $n$ stops being guaranteed.</p>
+<p>Which is precisely where you need a $\phi$.</p>
+<p>Two examples from my compiler. A diamond:</p>
+<div class="codehilite"><pre><span></span><code>  b0  idom=-   df={}
+  b1  idom=b0  df={b3}
+  b2  idom=b0  df={b3}
+  b3  idom=b0  df={}
+</code></pre></div>
+
+<p>Both arms have the join <code>b3</code> in their frontier, and <code>b3</code> has an empty frontier
+because <code>b0</code> dominates everything downstream. A loop:</p>
+<div class="codehilite"><pre><span></span><code>  b0  idom=-   df={}
+  b1  idom=b0  df={b1}
+  b2  idom=b1  df={b1}
+  b3  idom=b1  df={}
+</code></pre></div>
+
+<p><code>b1</code> is the loop header and it is <strong>in its own dominance frontier</strong>. That looks
+wrong the first time you see it. It is not: <code>b1</code> dominates <code>b2</code>, <code>b2</code> is a
+predecessor of <code>b1</code> via the back edge, and <code>b1</code> does not strictly dominate
+itself. So $b1 \in DF(b1)$, and a variable assigned anywhere in the loop body
+needs a $\phi$ at the header. That is the loop-carried dependence falling out of
+the definition.</p>
+<h2 id="placing-the-nodes">Placing the nodes</h2>
+<p>A $\phi$ is itself a definition, so it can force more $\phi$s downstream. The
+placement set is the least fixpoint, the <strong>iterated dominance frontier</strong>:</p>
+<p>$$
+DF^{+}(S) = \lim_{i \to \infty} DF_i, \qquad
+DF_1 = DF(S), \qquad
+DF_{i+1} = DF!\left(S \cup DF_i\right)
+$$</p>
+<p>For each variable $v$ with definition sites $S_v$, $\phi$ nodes for $v$ go
+exactly at $DF^{+}(S_v)$. That is Cytron et al.'s result, and it gives minimal
+SSA: no $\phi$ that could be omitted, and none missing.</p>
+<p>The worklist version is short. Seed the list with the definition sites, and for
+each node popped, add the target to every frontier member that does not have one
+yet, pushing that member back on the list if it was not already a definition
+site:</p>
+<div class="codehilite"><pre><span></span><code><span class="nf">spread</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">DomInfo</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Set</span><span class="w"> </span><span class="kt">BlockId</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Set</span><span class="w"> </span><span class="kt">BlockId</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="kt">BlockId</span><span class="p">]</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Set</span><span class="w"> </span><span class="kt">BlockId</span>
+<span class="nf">spread</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">originals</span><span class="w"> </span><span class="n">placed</span><span class="w"> </span><span class="n">queue</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kr">case</span><span class="w"> </span><span class="n">queue</span><span class="w"> </span><span class="kr">of</span>
+<span class="w">    </span><span class="kt">[]</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="n">placed</span>
+<span class="w">    </span><span class="p">(</span><span class="n">bid</span><span class="w"> </span><span class="kt">:</span><span class="w"> </span><span class="n">rest</span><span class="p">)</span><span class="w"> </span><span class="ow">-&gt;</span>
+<span class="w">        </span><span class="kr">let</span><span class="w"> </span><span class="n">frontier</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Set</span><span class="o">.</span><span class="n">toList</span><span class="w"> </span><span class="p">(</span><span class="n">frontierOf</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">bid</span><span class="p">)</span>
+<span class="w">            </span><span class="n">fresh</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="p">(</span><span class="n">isUnplaced</span><span class="w"> </span><span class="n">placed</span><span class="p">)</span><span class="w"> </span><span class="n">frontier</span>
+<span class="w">            </span><span class="n">nextPlaced</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Set</span><span class="o">.</span><span class="n">union</span><span class="w"> </span><span class="n">placed</span><span class="w"> </span><span class="p">(</span><span class="kt">Set</span><span class="o">.</span><span class="n">fromList</span><span class="w"> </span><span class="n">fresh</span><span class="p">)</span>
+<span class="w">            </span><span class="n">added</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="p">(</span><span class="n">isNewDefSite</span><span class="w"> </span><span class="n">originals</span><span class="p">)</span><span class="w"> </span><span class="n">fresh</span>
+<span class="w">        </span><span class="kr">in</span><span class="w"> </span><span class="n">spread</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">originals</span><span class="w"> </span><span class="n">nextPlaced</span><span class="w"> </span><span class="p">(</span><span class="n">added</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">rest</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="computing-the-tree-without-computing-dominator-sets">Computing the tree without computing dominator sets</h2>
+<p>The definition of dominance suggests a direct algorithm: $Dom(n)$ is the
+intersection of $Dom(p)$ over predecessors, plus $n$ itself, iterated to a
+fixpoint. It is obviously correct and it materializes a set per node.</p>
+<p>I use Cooper, Harvey and Kennedy's algorithm instead, from <em>A Simple, Fast
+Dominance Algorithm</em>. It never builds the sets. Instead it keeps only the
+immediate dominator array and refines it in reverse postorder until nothing
+changes:</p>
+<div class="codehilite"><pre><span></span><code><span class="nf">refineIdom</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">preds</span><span class="w"> </span><span class="n">idoms</span><span class="w"> </span><span class="n">bid</span><span class="w"> </span><span class="ow">=</span>
+<span class="w">    </span><span class="kr">let</span><span class="w"> </span><span class="n">candidates</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="p">(</span><span class="n">isProcessed</span><span class="w"> </span><span class="n">idoms</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="kt">Map</span><span class="o">.</span><span class="n">findWithDefault</span><span class="w"> </span><span class="kt">[]</span><span class="w"> </span><span class="n">bid</span><span class="w"> </span><span class="n">preds</span><span class="p">)</span>
+<span class="w">    </span><span class="kr">in</span><span class="w"> </span><span class="kr">case</span><span class="w"> </span><span class="n">candidates</span><span class="w"> </span><span class="kr">of</span>
+<span class="w">        </span><span class="kt">[]</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="n">idoms</span>
+<span class="w">        </span><span class="p">(</span><span class="n">first</span><span class="w"> </span><span class="kt">:</span><span class="w"> </span><span class="n">rest</span><span class="p">)</span><span class="w"> </span><span class="ow">-&gt;</span>
+<span class="w">            </span><span class="kr">let</span><span class="w"> </span><span class="n">chosen</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">foldl</span><span class="w"> </span><span class="p">(</span><span class="n">intersectNodes</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">idoms</span><span class="p">)</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="n">rest</span>
+<span class="w">            </span><span class="kr">in</span><span class="w"> </span><span class="kt">Map</span><span class="o">.</span><span class="n">insert</span><span class="w"> </span><span class="n">bid</span><span class="w"> </span><span class="n">chosen</span><span class="w"> </span><span class="n">idoms</span>
+</code></pre></div>
+
+<p>The trick is <code>intersectNodes</code>. To intersect two nodes in the dominator tree, you
+walk both up toward the root and stop when they meet — and you know which one to
+advance by comparing reverse postorder numbers, because a node's idom always has
+a smaller RPO number than the node itself:</p>
+<div class="codehilite"><pre><span></span><code><span class="nf">intersectNodes</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">idoms</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="ow">=</span>
+<span class="w">    </span><span class="kr">if</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">second</span>
+<span class="w">        </span><span class="kr">then</span><span class="w"> </span><span class="n">first</span>
+<span class="w">        </span><span class="kr">else</span>
+<span class="w">            </span><span class="kr">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">climb</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">idoms</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="n">second</span>
+<span class="w">                </span><span class="n">b</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">climb</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">idoms</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="n">a</span>
+<span class="w">            </span><span class="kr">in</span><span class="w"> </span><span class="kr">if</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="kr">then</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="kr">else</span><span class="w"> </span><span class="n">intersectNodes</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">idoms</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">b</span>
+
+<span class="nf">climb</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">idoms</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="ow">=</span>
+<span class="w">    </span><span class="kr">if</span><span class="w"> </span><span class="n">rankOf</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">rankOf</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">target</span>
+<span class="w">        </span><span class="kr">then</span><span class="w"> </span><span class="n">climb</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="n">idoms</span><span class="w"> </span><span class="p">(</span><span class="kt">Map</span><span class="o">.</span><span class="n">findWithDefault</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="n">idoms</span><span class="p">)</span><span class="w"> </span><span class="n">target</span>
+<span class="w">        </span><span class="kr">else</span><span class="w"> </span><span class="n">node</span>
+</code></pre></div>
+
+<p>Two integer comparisons and a pointer chase, instead of a set intersection.</p>
+<h2 id="renaming">Renaming</h2>
+<p>Placement gives you $\phi$ nodes with no arguments. Renaming fills them in and
+versions everything else.</p>
+<p>The algorithm is a depth-first walk of the <strong>dominator tree</strong>, not the CFG,
+carrying a stack of current versions per variable. At each block: version the
+$\phi$ destinations, rewrite each instruction's uses to the top of stack and
+give its destination a fresh version, then visit successors in the CFG to fill
+in their $\phi$ arguments with whatever is on top of the stack right now. Then
+recurse into dominator tree children, and pop everything the block pushed.</p>
+<p>Walking the dominator tree is the part that makes it work. When you enter a
+block, the stack holds exactly the definitions that are guaranteed to be live
+there, because those are the definitions from blocks that dominate it. In
+Haskell the pop is free — save the stacks before recursing and restore after:</p>
+<div class="codehilite"><pre><span></span><code><span class="nf">renameFrom</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">DomInfo</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Renamer</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">BlockId</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Renamer</span>
+<span class="nf">renameFrom</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">renamer</span><span class="w"> </span><span class="n">bid</span><span class="w"> </span><span class="ow">=</span>
+<span class="w">    </span><span class="kr">let</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">renameStacks</span><span class="w"> </span><span class="n">renamer</span>
+<span class="w">        </span><span class="n">afterBlock</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">renameBlock</span><span class="w"> </span><span class="n">renamer</span><span class="w"> </span><span class="n">bid</span>
+<span class="w">        </span><span class="n">children</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">dominatorChildren</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">bid</span>
+<span class="w">        </span><span class="n">afterChildren</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">foldl</span><span class="w"> </span><span class="p">(</span><span class="n">renameFrom</span><span class="w"> </span><span class="n">info</span><span class="p">)</span><span class="w"> </span><span class="n">afterBlock</span><span class="w"> </span><span class="n">children</span>
+<span class="w">    </span><span class="kr">in</span><span class="w"> </span><span class="n">afterChildren</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">renameStacks</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<p>Counters keep going up; only the stacks roll back. That one line is the whole
+scoping discipline of the renaming pass.</p>
+<h2 id="semi-pruned-placement">Semi-pruned placement</h2>
+<p>Minimal SSA is minimal in a specific sense — no removable $\phi$ given the
+definition sites — but it still inserts $\phi$s for values nobody reads. My
+three-address lowering generates a temporary per subexpression, and those are
+almost always dead one instruction later. Placing $\phi$s for them at every join
+their frontier reaches produces noise proportional to expression complexity.</p>
+<p>Fully pruned SSA fixes this with a liveness analysis. I used the cheaper
+approximation: only place $\phi$s for names that are <strong>live-in to some block</strong> —
+that is, used in a block before being defined in it.</p>
+<div class="codehilite"><pre><span></span><code><span class="nf">liveInOf</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Block</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Set</span><span class="w"> </span><span class="kt">Name</span>
+<span class="nf">liveInOf</span><span class="w"> </span><span class="n">block</span><span class="w"> </span><span class="ow">=</span>
+<span class="w">    </span><span class="kr">let</span><span class="w"> </span><span class="p">(</span><span class="n">needed</span><span class="p">,</span><span class="w"> </span><span class="n">defined</span><span class="p">)</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">foldl</span><span class="w"> </span><span class="n">scanInstr</span><span class="w"> </span><span class="p">(</span><span class="kt">Set</span><span class="o">.</span><span class="n">empty</span><span class="p">,</span><span class="w"> </span><span class="kt">Set</span><span class="o">.</span><span class="n">empty</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">blockInstrs</span><span class="w"> </span><span class="n">block</span><span class="p">)</span>
+<span class="w">        </span><span class="n">terminatorUses</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Set</span><span class="o">.</span><span class="n">fromList</span><span class="w"> </span><span class="p">(</span><span class="n">usedByTerminator</span><span class="w"> </span><span class="p">(</span><span class="n">blockTerm</span><span class="w"> </span><span class="n">block</span><span class="p">))</span>
+<span class="w">    </span><span class="kr">in</span><span class="w"> </span><span class="kt">Set</span><span class="o">.</span><span class="n">union</span><span class="w"> </span><span class="n">needed</span><span class="w"> </span><span class="p">(</span><span class="kt">Set</span><span class="o">.</span><span class="n">difference</span><span class="w"> </span><span class="n">terminatorUses</span><span class="w"> </span><span class="n">defined</span><span class="p">)</span>
+</code></pre></div>
+
+<p>One linear scan per block, no fixpoint. A block-local temporary is never
+live-in anywhere, so it never gets a $\phi$. The <code>%0</code> from the short-circuit
+example <em>is</em> live-in to <code>b2</code>, so it does.</p>
+<h2 id="the-result">The result</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">fn</span><span class="w"> </span><span class="s">main()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">b0</span><span class="p">:</span>
+<span class="w">    </span><span class="c">%0.0 = array [1, 2, 3, 4, 5]</span>
+<span class="w">    </span><span class="n">numbers</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="c">%0.0</span>
+<span class="w">    </span><span class="n">total</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="nb">i</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="n">jmp</span><span class="w"> </span><span class="n">b1</span>
+<span class="w">  </span><span class="n">b1</span><span class="p">:</span>
+<span class="w">    </span><span class="nb">i</span><span class="p">.</span><span class="mi">1</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">phi</span><span class="w"> </span><span class="p">[</span><span class="n">b0</span><span class="p">:</span><span class="w"> </span><span class="nb">i</span><span class="p">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">b2</span><span class="p">:</span><span class="w"> </span><span class="nb">i</span><span class="p">.</span><span class="mi">2</span><span class="p">]</span>
+<span class="w">    </span><span class="n">total</span><span class="p">.</span><span class="mi">1</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">phi</span><span class="w"> </span><span class="p">[</span><span class="n">b0</span><span class="p">:</span><span class="w"> </span><span class="n">total</span><span class="p">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">b2</span><span class="p">:</span><span class="w"> </span><span class="n">total</span><span class="p">.</span><span class="mi">2</span><span class="p">]</span>
+<span class="w">    </span><span class="c">%1.0 = len numbers.0</span>
+<span class="w">    </span><span class="c">%2.0 = i.1 &lt; %1.0</span>
+<span class="w">    </span><span class="n">br</span><span class="w"> </span><span class="c">%2.0 ? b2 : b3</span>
+<span class="w">  </span><span class="n">b2</span><span class="p">:</span>
+<span class="w">    </span><span class="c">%3.0 = numbers.0[i.1]</span>
+<span class="w">    </span><span class="c">%4.0 = total.1 + %3.0</span>
+<span class="w">    </span><span class="n">total</span><span class="p">.</span><span class="mi">2</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="c">%4.0</span>
+<span class="w">    </span><span class="c">%5.0 = i.1 + 1</span>
+<span class="w">    </span><span class="nb">i</span><span class="p">.</span><span class="mi">2</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="c">%5.0</span>
+<span class="w">    </span><span class="n">jmp</span><span class="w"> </span><span class="n">b1</span>
+<span class="w">  </span><span class="n">b3</span><span class="p">:</span>
+<span class="w">    </span><span class="nb">print</span><span class="w"> </span><span class="n">total</span><span class="p">.</span><span class="mi">1</span>
+<span class="w">    </span><span class="n">ret</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Two $\phi$s, both at the loop header, for exactly the two variables the loop
+carries. <code>numbers.0</code> gets none because it is never reassigned. The temporaries
+get none because they never cross a block boundary. The exit block reads
+<code>total.1</code>, the $\phi$ result, which is the correct value on every iteration
+count including zero.</p>
+<h2 id="testing-something-you-are-not-sure-you-understand">Testing something you are not sure you understand</h2>
+<p>This is the part I would most want to read in someone else's post, so here it
+is in mine.</p>
+<p>The dominance algorithm above is clever, and clever code is where I get things
+wrong. Worse, a unit test I write is a test of what I <em>believe</em> the answer is —
+if I misunderstood dominance frontiers, my implementation and my test will
+agree, both be wrong, and the suite will be green.</p>
+<p>So the test suite contains a second implementation of everything, written
+straight from the definitions with no attempt at efficiency. Dominators by set
+intersection to a fixpoint. Frontiers by literally checking, for every pair
+$(n, m)$, whether $n$ dominates a predecessor of $m$ without strictly dominating
+$m$:</p>
+<div class="codehilite"><pre><span></span><code><span class="nf">inFrontierOf</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">DomInfo</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">BlockId</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">BlockId</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Bool</span>
+<span class="nf">inFrontierOf</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="ow">=</span>
+<span class="w">    </span><span class="kr">let</span><span class="w"> </span><span class="n">sources</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Map</span><span class="o">.</span><span class="n">findWithDefault</span><span class="w"> </span><span class="kt">[]</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="p">(</span><span class="n">domPreds</span><span class="w"> </span><span class="n">info</span><span class="p">)</span>
+<span class="w">    </span><span class="kr">in</span><span class="w"> </span><span class="n">any</span><span class="w"> </span><span class="p">(</span><span class="n">dominates</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="n">sources</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">not</span><span class="w"> </span><span class="p">(</span><span class="n">strictlyDominates</span><span class="w"> </span><span class="n">info</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Then QuickCheck generates random programs, compiles them to CFGs, and asserts
+the fast and slow versions agree. The fast one ships; the slow one exists only
+to disagree if the fast one is wrong.</p>
+<p>On top of that, three properties that state what SSA <em>is</em>, checked over about
+1,200 generated programs:</p>
+<ul>
+<li>every name is defined exactly once</li>
+<li>every use is dominated by its definition — and for a $\phi$ argument, by the
+  <strong>predecessor block</strong> it is labelled with, not by the block holding the $\phi$</li>
+<li>every $\phi$ has one argument per predecessor, labelled with the actual
+  predecessors</li>
+</ul>
+<p>The second is the one that matters. It is the definition of well formed SSA, and
+it fails loudly if placement or renaming is wrong in any way I did not think to
+write a unit test for.</p>
+<p>The first time I ran these, the single-assignment property failed. The
+counterexample turned out to be a generated function with two parameters of the
+same name — something my type checker rejects, so it can never reach SSA in the
+real pipeline. The bug was in my generator, not my compiler. Worth saying
+plainly, because "the property found a bug" is a more interesting claim than it
+usually deserves to be, and this time the bug was mine and in the test.</p>
+<h2 id="a-bug-it-found-for-real">A bug it found for real</h2>
+<p>Before writing any of this I checked the CFG for shadowed variables:</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">let</span><span class="w"> </span><span class="nt">x</span><span class="o">:</span><span class="w"> </span><span class="nt">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nt">1</span><span class="o">;</span>
+<span class="nt">if</span><span class="w"> </span><span class="nt">true</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">let</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="n">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;inner&quot;</span><span class="p">;</span><span class="w"> </span><span class="err">print(x)</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="nt">print</span><span class="o">(</span><span class="nt">x</span><span class="o">);</span>
+</code></pre></div>
+
+<p>Both <code>x</code>es lowered to the same name. The final <code>print(x)</code> would have printed
+<code>"inner"</code>. Scope information was being discarded during lowering, and SSA built
+on that CFG would have been consistently, invisibly wrong — the $\phi$s would
+have been correct for a program nobody wrote.</p>
+<p>The fix is alpha-renaming during lowering: the shadowing declaration becomes
+<code>x$1</code>, and the outer <code>x</code> survives. Fully qualified, a name in my IR now reads
+<code>x$1.0</code> — source name, shadow index, SSA version. Neither <code>$</code> nor <code>.</code> is legal
+in a source identifier, so generated names can never collide with yours.</p>
+<p>I would not have caught it if I had gone straight to SSA. Checking the output of
+each stage by eye, on purpose, before building the next one, is worth the hour.</p>
+<h2 id="what-it-bought">What it bought</h2>
+<p>Everything after this got cheaper, which is the whole argument for doing it.</p>
+<p>The optimiser is four passes — constant folding, copy propagation, trivial
+$\phi$ elimination, dead code elimination — run to a fixpoint. Together they
+are about 300 lines, and none of them needs a dataflow framework. Dead code
+elimination is the clearest case: collect every name that appears as an
+operand anywhere, then delete any instruction whose destination is not in that
+set and which has no side effect. Two passes over the blocks. Without SSA that
+is a liveness analysis with a fixpoint over sets.</p>
+<p>On my examples it removes 30 to 65 percent of instructions, mostly by folding
+constant expressions and then deleting what became unreachable:</p>
+<table>
+<thead>
+<tr>
+<th>program</th>
+<th>instructions before</th>
+<th>after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>arithmetic</td>
+<td>17</td>
+<td>6</td>
+</tr>
+<tr>
+<td>strings</td>
+<td>11</td>
+<td>4</td>
+</tr>
+<tr>
+<td>logic</td>
+<td>19</td>
+<td>12</td>
+</tr>
+<tr>
+<td>factorial</td>
+<td>18</td>
+<td>15</td>
+</tr>
+</tbody>
+</table>
+<p>Type recovery was cheap for the same reason. My SSA carries no types, and LLVM
+needs one for every value, so there is a pass that propagates them forward to a
+fixpoint: constants and parameters are known, every instruction derives its
+result from its operands, and a $\phi$ takes the type of its first known
+argument. It needs a fixpoint only because a $\phi$ in a loop header can
+precede the definition it merges. About a hundred lines.</p>
+<p>Then LLVM IR, where $\phi$ maps onto LLVM's own <code>phi</code> instruction, so the
+structural work was already done.</p>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>haskompile<span class="w"> </span>--compile<span class="w"> </span>examples/factorial.hk
+wrote<span class="w"> </span>examples/factorial.exe
+$<span class="w"> </span>./examples/factorial.exe
+<span class="m">15</span>
+<span class="m">720</span>
+</code></pre></div>
+
+<p>Which is the thing I actually wanted: source text in, a program out.</p>
+<p>The last test layer is the one that decides whether any of this is real. Every
+example program is compiled to a native binary twice, once with optimisation
+and once without, run, and both outputs diffed against a committed expected
+file. If a pass ever changes what a program does, that goes red. The sharpest
+case is the one this post opened with — a program where <code>noisy(0) &amp;&amp; noisy(3)</code>
+must print <code>0</code> and must not print <code>3</code>. If short circuiting broke anywhere
+between the parser and the machine code, that single test catches it.</p>
+        </article>
+        <nav class="post-nav">
+<a href="2026-07-26-what-was-actually-hard.html" class="nav-link">← Older</a>
+
+</nav>
+
+
+    </main>
+    <footer class="social">
+        <a href="https://github.com/jadmmu" target="_blank">GitHub</a>
+        <a href="https://x.com/squallstrings" target="_blank">X</a>
+        <a href="https://www.linkedin.com/in/jad-assaf-6964b93a0/" target="_blank">LinkedIn</a>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-rust.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-haskell.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-llvm.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+</body>
+</html>
