@@ -1,8 +1,5 @@
----
-title: "Two Definitions, One Use: Building SSA in a Haskell Compiler"
-date: 2026-07-27
-tags: [compilers, haskell, ssa, static-analysis]
----
+Title: Two Definitions, One Use: Building SSA in a Haskell Compiler
+Date: 2026-07-27
 
 I have been writing a compiler in Haskell for a small statically typed language.
 It parses, it type checks, it builds SSA form, it optimises, and it emits LLVM

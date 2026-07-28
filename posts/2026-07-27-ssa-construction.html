@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>---</title>
+    <title>Two Definitions, One Use: Building SSA in a Haskell Compiler</title>
     <link rel="icon" type="image/png" href="../assets/images/tabicon.png">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
@@ -21,9 +21,10 @@
     </nav>
     <main>
         <article>
-            <h1>---</h1>
-            <p style="color: #7D8795; margin-bottom: 0.5rem;">title: "Two Definitions, One Use: Building SSA in a Haskell Compiler" • 14 min read</p>
-                        <nav class="toc">
+            <h1>Two Definitions, One Use: Building SSA in a Haskell Compiler</h1>
+            <p style="color: #7D8795; margin-bottom: 0.5rem;">2026-07-27 • 14 min read</p>
+            <p style="color: #7D8795; font-size: 0.85rem; margin-top: 0.25rem;">Last updated: 2026-07-27 • <a href="https://github.com/jadmmu/jad-moe/commit/3e3e430" target="_blank" style="color: #8B5E3C;">Commit 3e3e430</a></p>
+            <nav class="toc">
 <h3>Table of Contents</h3>
 <ul>
 <li><a href="#the-problem-concretely">The problem, concretely</a></li>
@@ -41,8 +42,7 @@
 </ul>
 </nav>
 
-            <h2 id="tags-compilers-haskell-ssa-static-analysis">tags: [compilers, haskell, ssa, static-analysis]</h2>
-<p>I have been writing a compiler in Haskell for a small statically typed language.
+            <p>I have been writing a compiler in Haskell for a small statically typed language.
 It parses, it type checks, it builds SSA form, it optimises, and it emits LLVM
 IR that clang turns into a native binary. This post is about the SSA part,
 because it is the piece that made everything after it cheap, and the piece that

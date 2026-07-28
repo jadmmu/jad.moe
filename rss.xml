@@ -7,10 +7,10 @@
     <description>Systems software, compilers, and low-level programming</description>
     <atom:link href="https://jad.moe/rss.xml" rel="self" type="application/rss+xml" />
     <item>
-        <title>---</title>
+        <title>Two Definitions, One Use: Building SSA in a Haskell Compiler</title>
         <link>https://jad.moe/posts/2026-07-27-ssa-construction.html</link>
-        <pubDate>title: "Two Definitions, One Use: Building SSA in a Haskell Compiler"</pubDate>
-        <description>---</description>
+        <pubDate>2026-07-27</pubDate>
+        <description>Two Definitions, One Use: Building SSA in a Haskell Compiler</description>
     </item>
     <item>
         <title>What Was Actually Hard: Finishing a Verified Compiler in Lean 4</title>
