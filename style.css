@@ -318,6 +318,40 @@ article {
   gap: 1.5rem;
 }
 
+.pagination {
+  margin: 2.5rem 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.page-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #181C23;
+  border: 1px solid #2A303B;
+  color: #B4BCC8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+  border-color: #5D8FEA;
+  color: #E6E8EB;
+}
+
+.page-btn.active {
+  background: #5D8FEA;
+  border-color: #74a7f5;
+  color: #E6E8EB;
+}
+
 .project {
   background: #181C23;
   border: 1px solid #2A303B;

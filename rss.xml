@@ -7,6 +7,12 @@
     <description>Systems software, compilers, and low-level programming</description>
     <atom:link href="https://jad.moe/rss.xml" rel="self" type="application/rss+xml" />
     <item>
+        <title>The Mathematical Menagerie: One Tool Was Not Enough</title>
+        <link>https://jad.moe/posts/2026-07-29-mathematical-menagerie.html</link>
+        <pubDate>2026-07-29</pubDate>
+        <description>The Mathematical Menagerie: One Tool Was Not Enough</description>
+    </item>
+    <item>
         <title>Two Definitions, One Use: Building SSA in a Haskell Compiler</title>
         <link>https://jad.moe/posts/2026-07-27-ssa-construction.html</link>
         <pubDate>2026-07-27</pubDate>

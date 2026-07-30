@@ -28,9 +28,27 @@
             <button class="filter-btn" data-filter="kernel">Kernel</button>
             <button class="filter-btn" data-filter="systems">Systems</button>
             <button class="filter-btn" data-filter="graphics">Graphics</button>
+            <button class="filter-btn" data-filter="math">Math</button>
         </div>
 
         <div class="projects-grid">
+            <div class="project" data-tags="math">
+                <h3><span style="color: #7D8795; font-size: 0.85em; font-weight: normal;">WIP</span> The Mathematical Menagerie</h3>
+                <p>
+                    Three tools aimed at the regularity problem for 3D incompressible flow: a Besov-space
+                    norm analyzer, a Kato-Ponce commutator engine, and a 3D NLS blow-up simulator.
+                </p>
+                <p style="color: #7D8795; font-size: 0.9em; margin-top: 1rem;">
+                    Status: dyadic-besov-analyzer built and working. kato-ponce-engine and
+                    nls-3d-blowup-sim are manifests only.
+                </p>
+                <div class="badges">
+                    <span class="cpp">Python</span>
+                    <span class="compiler">PDE Analysis</span>
+                    <span class="kernel">Functional Analysis</span>
+                </div>
+            </div>
+
             <div class="project" data-tags="graphics">
                 <h3><a href="https://github.com/jadmmu/aquadesic" target="_blank">AQUADESIC</a></h3>
                 <p>
@@ -67,7 +85,7 @@
             </div>
 
             <div class="project" data-tags="compiler">
-                <h3><span style="color: #7D8795; font-size: 0.85em; font-weight: normal;">WIP</span> haskompile</h3>
+                <h3>haskompile</h3>
                 <p>
                     Ahead-of-time compiler in Haskell targeting LLVM IR for native executable generation.
                     Exploring functional compiler design, AST optimization passes, and LLVM backend integration.
@@ -127,6 +145,8 @@
                 </div>
             </div>
         </div>
+
+        <div class="pagination"></div>
     </main>
 
     <footer class="social">

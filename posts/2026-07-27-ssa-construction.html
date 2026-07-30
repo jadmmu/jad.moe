@@ -23,7 +23,7 @@
         <article>
             <h1>Two Definitions, One Use: Building SSA in a Haskell Compiler</h1>
             <p style="color: #7D8795; margin-bottom: 0.5rem;">2026-07-27 • 14 min read</p>
-            <p style="color: #7D8795; font-size: 0.85rem; margin-top: 0.25rem;">Last updated: 2026-07-27 • <a href="https://github.com/jadmmu/jad-moe/commit/3e3e430" target="_blank" style="color: #8B5E3C;">Commit 3e3e430</a></p>
+            <p style="color: #7D8795; font-size: 0.85rem; margin-top: 0.25rem;">Last updated: 2026-07-27 • <a href="https://github.com/jadmmu/jad-moe/commit/538bfe0" target="_blank" style="color: #8B5E3C;">Commit 538bfe0</a></p>
             <nav class="toc">
 <h3>Table of Contents</h3>
 <ul>
@@ -118,7 +118,7 @@ dominated by every other strict dominator of $n$. Equivalently, the closest one.
 <h2 id="dominance-frontiers">Dominance frontiers</h2>
 <p>The frontier is where dominance stops:</p>
 <p>$$
-DF(n) = {\, m \;\mid\; \exists\, p \in \mathrm{pred}(m),\; n \mathbin{\mathrm{dom}} p \;\wedge\; n \not\mathbin{\mathrm{sdom}} m \,}
+DF(n) = \{\, m \;\mid\; \exists\, p \in \mathrm{pred}(m),\; n \mathbin{\mathrm{dom}} p \;\wedge\; n \not\mathbin{\mathrm{sdom}} m \,\}
 $$</p>
 <p>In words: $m$ is in the frontier of $n$ if $n$ dominates some predecessor of
 $m$, but does not strictly dominate $m$ itself. These are exactly the nodes
@@ -152,7 +152,7 @@ placement set is the least fixpoint, the <strong>iterated dominance frontier</st
 <p>$$
 DF^{+}(S) = \lim_{i \to \infty} DF_i, \qquad
 DF_1 = DF(S), \qquad
-DF_{i+1} = DF!\left(S \cup DF_i\right)
+DF_{i+1} = DF\!\left(S \cup DF_i\right)
 $$</p>
 <p>For each variable $v$ with definition sites $S_v$, $\phi$ nodes for $v$ go
 exactly at $DF^{+}(S_v)$. That is Cytron et al.'s result, and it gives minimal
@@ -407,7 +407,7 @@ between the parser and the machine code, that single test catches it.</p>
         </article>
         <nav class="post-nav">
 <a href="2026-07-26-what-was-actually-hard.html" class="nav-link">← Older</a>
-
+<a href="2026-07-29-mathematical-menagerie.html" class="nav-link">Newer →</a>
 </nav>
 
 

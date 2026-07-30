@@ -158,7 +158,7 @@
 <span class="w">    </span><span class="bp">|</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">genv</span><span class="w"> </span><span class="n">x</span>
 </code></pre></div>
 
-<p>$$\mathrm{Matches}(\Gamma, \sigma, \rho, \gamma) \;\equiv\; \forall x.\ \rho(x) = \begin{cases} \sigma[i] &amp; \text{if } \mathrm{lookupSlot}(\Gamma, x) = \mathrm{some}\ i \ \gamma(x) &amp; \text{otherwise} \end{cases}$$</p>
+<p>$$\mathrm{Matches}(\Gamma, \sigma, \rho, \gamma) \;\equiv\; \forall x.\ \rho(x) = \begin{cases} \sigma[i] & \text{if } \mathrm{lookupSlot}(\Gamma, x) = \mathrm{some}\ i \\ \gamma(x) & \text{otherwise} \end{cases}$$</p>
 <p>Two lemmas, <code>matches_push_anon</code> and <code>matches_push_bind</code>, say that pushing a value preserves this relation under the corresponding context extension. They carry essentially the entire let-binding proof.</p>
 <h3 id="4-the-one-piece-of-scaffolding-that-looks-redundant-and-isnt">4. The one piece of scaffolding that looks redundant and isn't</h3>
 <p>The append half of the combined theorem has no <code>env</code> in scope — it is a statement purely about instruction lists and stacks. But the <code>cond</code> and <code>primitive</code> cases still need to know the incoming stack is a cons, which is a fact about evaluation.</p>

@@ -102,8 +102,22 @@ for i, file in enumerate(post_files):
     toc = generate_toc(content)
     git_info = get_git_info(path)
 
+    math_spans = []
+    def stash_math(match):
+        if match.group(1) is not None:
+            return match.group(0)
+        math_spans.append(match.group(0))
+        return f"@@MATH{len(math_spans) - 1}@@"
+    protected_content = re.sub(
+        r'(`[^`\n]*`)|\$\$.*?\$\$|\$[^$\n]+?\$',
+        stash_math, content, flags=re.DOTALL
+    )
+
     md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc', 'codehilite'])
-    html_content = md.convert(content)
+    html_content = md.convert(protected_content)
+
+    for span_idx, span in enumerate(math_spans):
+        html_content = html_content.replace(f"@@MATH{span_idx}@@", span)
 
     prev_link = ""
     next_link = ""
