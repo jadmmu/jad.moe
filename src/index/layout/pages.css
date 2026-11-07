@@ -507,6 +507,14 @@
   text-decoration: none;
 }
 
+.dv-channels__link--address {
+  text-transform: none;
+  font-family: var(--dv-font-mono);
+  font-weight: 500;
+  font-size: 0.62em;
+  letter-spacing: -0.01em;
+}
+
 .dv-channels__link:hover {
   color: var(--dv-accent-ink);
 }

@@ -19,7 +19,7 @@ export default function Contact() {
             <span className="dv-channels__value">
               {link.href ? (
                 link.kind === 'email' ? (
-                  <a href={link.href} className="dv-channels__link">
+                  <a href={link.href} className="dv-channels__link dv-channels__link--address">
                     {link.value}
                   </a>
                 ) : (

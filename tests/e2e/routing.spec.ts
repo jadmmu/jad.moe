@@ -47,7 +47,7 @@ test('main navigation works client-side and keeps aria-current in sync with the 
     await expect(page.getByRole('navigation', { name: nav }).getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
     await expect(page.locator('[aria-current="page"]:visible')).toHaveCount(1)
   }
-  await page.getByRole('link', { name: 'Jad Assaf, home' }).click()
+  await page.getByRole('link', { name: 'Jad Assaf (home)' }).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Jad Assaf' })).toBeVisible()
   expect(await sameDocument(page)).toBe(true)

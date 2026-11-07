@@ -80,3 +80,7 @@ Prerendering, route tests (`routes.test.ts` round-trip), and `verify-dist` cover
 - `legacy/` is kept for parity tests. Once Phase 1 deliberately changes content, the corresponding assertions in `tests/unit/content.test.ts` should be updated and `legacy/` can be removed.
 - GitHub Actions versions in the workflow were not checked against the latest releases.
 - TypeScript 7 (the native compiler) is used; editor tooling that bundles its own TypeScript 5.x may report slightly different diagnostics.
+
+## Phase 1A status
+
+Phase 1A (the Index) is implemented on top of these extension points without changing routing, prerendering, content or deployment. The transition hooks, `useIsClient`, theme tokens and `DestinationLink` were used as described above. See `phase-1a-*.md` for the design system, animation contracts and visual review, including the remaining limitations to pick up in Phase 1B.

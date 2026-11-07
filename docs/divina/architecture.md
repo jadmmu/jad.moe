@@ -132,3 +132,11 @@ Motion durations are tokens. They collapse to `0ms` under `prefers-reduced-motio
 ## Content pipeline
 
 See `content-model.md`.
+
+## Phase 1A changes
+
+- `SiteNav` and `SiteFooter` were replaced by `src/index/menu/KineticMenu.tsx`, `src/index/layout/InteriorFrame.tsx` and `src/index/components/Chrome.tsx`. The Shell now renders Home full-viewport and every other Index destination inside `InteriorFrame`.
+- Route transitions are registered in `src/index/motion/RouteTransitions.tsx` through the existing controller hooks; `src/app/navigation/routeSignal.ts` lets enter hooks wait for the new route to commit.
+- The store gained one transient field, `previewSection` (menu hover/focus), cleared on every route commit.
+- GSAP moved from the Pilgrimage chunk into the entry chunk; three.js remains confined to `RealmStage`.
+- Details: `phase-1a-design-system.md`, `phase-1a-animation-contracts.md`, `phase-1a-visual-review.md`.

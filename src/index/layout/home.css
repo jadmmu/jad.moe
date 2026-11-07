@@ -12,7 +12,7 @@
 .dv-home__art {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 74svh;
+  height: 60svh;
   z-index: -1;
   opacity: 0.62;
   clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);

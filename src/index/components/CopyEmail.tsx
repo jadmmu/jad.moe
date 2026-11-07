@@ -18,7 +18,7 @@ export function CopyEmail({ email }: { email: string }) {
     <>
       <button
         type="button"
-        className="inline-flex items-center gap-1 rounded-sm border border-border px-2 py-0.5 text-xs text-fg-muted hover:text-fg"
+        className="inline-flex items-center gap-1 rounded-sm border font-mono font-normal normal-case tracking-normal border-border px-2 py-0.5 text-xs text-fg-muted hover:text-fg"
         onClick={() => navigator.clipboard.writeText(email).then(() => setCopied(true), () => setCopied(false))}
       >
         {copied ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}

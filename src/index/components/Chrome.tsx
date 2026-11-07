@@ -9,9 +9,14 @@ import { ExternalLink } from './ExternalLink.tsx'
 
 export function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
-    <DestinationLink to={{ kind: 'section', section: 'home' }} className="dv-wordmark" aria-label="Jad Assaf, home">
+    <DestinationLink to={{ kind: 'section', section: 'home' }} className="dv-wordmark">
       <span className="dv-wordmark__name dv-display">Jad Assaf</span>
-      {!compact && <span className="dv-annotation dv-wordmark__sub">Divina · The Index</span>}
+      <span className="sr-only">(home)</span>
+      {!compact && (
+        <span className="dv-annotation dv-wordmark__sub" aria-hidden="true">
+          Divina · The Index
+        </span>
+      )}
     </DestinationLink>
   )
 }

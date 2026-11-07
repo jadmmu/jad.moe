@@ -3,11 +3,15 @@ import { arcPath, ellipseTicks, icosahedronEdges, polar, radialSegments, voussoi
 const WEIGHT_CLASS = ['art-hair', 'art-line', 'art-bold'] as const
 
 function Segments({ items, className }: { items: readonly Segment[]; className?: string }) {
+  const paths = WEIGHT_CLASS.map((_, w) =>
+    items
+      .filter((s) => s.weight === w)
+      .map((s) => `M${s.x1} ${s.y1}L${s.x2} ${s.y2}`)
+      .join(''),
+  )
   return (
     <g className={className}>
-      {items.map((s, i) => (
-        <line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} className={WEIGHT_CLASS[s.weight]} />
-      ))}
+      {paths.map((d, w) => d && <path key={w} d={d} className={WEIGHT_CLASS[w]} />)}
     </g>
   )
 }
@@ -259,6 +263,9 @@ const SCRIPT_LINES = Array.from({ length: 9 }, (_, i) => ({
   strokes: Array.from({ length: 5 + ((i * 7) % 4) }, (_, j) => ({ x: j * 34 + ((i * 13 + j * 5) % 11), w: 16 + ((i * 3 + j * 11) % 18) })),
 }))
 
+const SCRIPT_RULES = SCRIPT_LINES.map((l) => `M0 ${l.y + 6}H200`).join('')
+const SCRIPT_STROKES = SCRIPT_LINES.flatMap((l) => l.strokes.map((st) => `M${st.x} ${l.y}h${st.w}`)).join('')
+
 export function GlyphWriting() {
   return (
     <g transform="translate(600 610)">
@@ -269,14 +276,8 @@ export function GlyphWriting() {
       </text>
       {[0, 168].flatMap((x) => [0, 168].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="6" className="art-fill-accent" />))}
       <g transform="translate(196 0)">
-        {SCRIPT_LINES.map((line) => (
-          <g key={line.y}>
-            <line x1="0" y1={line.y + 6} x2="200" y2={line.y + 6} className="art-faint-line" />
-            {line.strokes.map((s) => (
-              <line key={s.x} x1={s.x} y1={line.y} x2={s.x + s.w} y2={line.y} className="art-script" />
-            ))}
-          </g>
-        ))}
+        <path d={SCRIPT_RULES} className="art-faint-line" />
+        <path d={SCRIPT_STROKES} className="art-script" />
       </g>
       <text x="0" y="230" className="art-verse">
         Incipit Comedia Dantis Alagherii

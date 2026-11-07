@@ -43,7 +43,7 @@
   font-family: var(--dv-font-mono);
   font-size: max(0.6875rem, calc(var(--menu-size) * 0.17));
   letter-spacing: 0.1em;
-  color: var(--dv-fg-subtle);
+  color: var(--dv-fg-muted);
   transition: color var(--dv-duration-hover) var(--dv-ease-standard);
 }
 
