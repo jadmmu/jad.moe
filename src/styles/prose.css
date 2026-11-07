@@ -1,0 +1,89 @@
+@import 'katex/dist/katex.min.css';
+
+.prose {
+  color: var(--dv-fg);
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: var(--dv-space-4);
+}
+
+.prose h2 {
+  font-size: var(--dv-text-2xl);
+  margin-top: var(--dv-space-12);
+}
+
+.prose h3 {
+  font-size: var(--dv-text-xl);
+  margin-top: var(--dv-space-8);
+}
+
+.prose .heading-anchor {
+  margin-left: var(--dv-space-2);
+  color: var(--dv-fg-subtle);
+  text-decoration: none;
+  font-family: var(--dv-font-mono);
+  font-size: 0.8em;
+}
+
+.prose .heading-anchor:hover,
+.prose .heading-anchor:focus-visible {
+  color: var(--dv-accent);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--dv-space-6);
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: var(--dv-space-1);
+}
+
+.prose blockquote {
+  border-left: var(--dv-border-accent-width) solid var(--dv-border);
+  padding-left: var(--dv-space-4);
+  color: var(--dv-fg-muted);
+}
+
+.prose pre {
+  padding: var(--dv-space-4);
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-width) solid var(--dv-border);
+  overflow-x: auto;
+  font-size: var(--dv-text-sm);
+  line-height: 1.55;
+}
+
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  border: var(--dv-border-width) solid var(--dv-border);
+  padding: var(--dv-space-2) var(--dv-space-3);
+  text-align: left;
+}
+
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--dv-space-2) 0;
+}
+
+.prose hr {
+  border: 0;
+  border-top: var(--dv-border-width) solid var(--dv-border);
+}
