@@ -155,4 +155,27 @@ export function compositionKeyFor(dest: Destination): CompositionKey {
   }
 }
 
-export const toTransform = ({ x, y, rotation, scale }: Placement) => `translate(${x} ${y}) rotate(${rotation}) scale(${scale})`
+export const STAGE = { cx: 560, cy: 440, sphereBox: 760, raysBox: 1400 } as const
+
+export type LayerName = 'rays' | 'sphere' | 'rings' | 'arch' | 'slab'
+
+export type LayerVars = Record<string, number>
+
+const round = (n: number) => Math.round(n * 1000) / 1000
+
+export function layerVars(config: CompositionConfig): Record<LayerName, LayerVars> {
+  const dx = config.sphere.x - STAGE.cx
+  const dy = config.sphere.y - STAGE.cy
+  return {
+    rays: { '--tx': round((dx / STAGE.raysBox) * 100), '--ty': round((dy / STAGE.raysBox) * 100), '--rot': config.rays.rotation, opacity: config.rays.opacity },
+    sphere: {
+      '--tx': round((dx / STAGE.sphereBox) * 100),
+      '--ty': round((dy / STAGE.sphereBox) * 100),
+      '--rot': config.sphere.rotation,
+      '--s': config.sphere.scale,
+    },
+    rings: { '--rot': config.ringTwist },
+    arch: { '--tx': config.arch.x / 10, opacity: config.arch.opacity },
+    slab: { '--tx': config.slab },
+  }
+}

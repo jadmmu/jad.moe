@@ -91,7 +91,15 @@ export function contentEnter(targets: Targets): gsap.core.Tween {
 
 export function geometryShift(target: Element | null, vars: gsap.TweenVars): gsap.core.Tween | null {
   if (!target) return null
-  return gsap.to(target, { duration: duration('composition'), ease: EASE.kinetic, overwrite: 'auto', ...vars })
+  const el = target as HTMLElement
+  return gsap.to(target, {
+    duration: duration('composition'),
+    ease: EASE.kinetic,
+    overwrite: 'auto',
+    onStart: () => void (el.style.willChange = 'transform, opacity'),
+    onComplete: () => void (el.style.willChange = ''),
+    ...vars,
+  })
 }
 
 export interface Parallax {

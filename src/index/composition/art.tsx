@@ -78,33 +78,18 @@ const DEGREE_LABELS = Array.from({ length: 12 }, (_, i) => ({ deg: i * 30, at: p
 const ECLIPTIC_TICKS = ellipseTicks(284, 118, 48, 9)
 const TILT = 23.44
 
-export function Armillary({ ringTwist }: { ringTwist: number }) {
+export function ArmillaryFrame() {
   return (
     <>
       <circle r="300" className="art-bold" />
       <circle r="284" className="art-line" />
       <Segments items={MERIDIAN_TICKS} />
-      <g className="art-labels" aria-hidden="true">
+      <g className="art-labels">
         {DEGREE_LABELS.map(({ deg, at }) => (
           <text key={deg} x={at[0]} y={at[1]} textAnchor="middle" dominantBaseline="middle">
             {deg}
           </text>
         ))}
-      </g>
-      <g data-art="rings" transform={`rotate(${ringTwist})`}>
-        <ellipse rx="300" ry="62" className="art-line" />
-        <ellipse rx="288" ry="52" className="art-hair" />
-        <g transform={`rotate(${-TILT})`}>
-          <ellipse rx="284" ry="96" className="art-line" />
-          <ellipse rx="284" ry="84" className="art-hair" />
-        </g>
-        <g transform={`rotate(${TILT})`}>
-          <ellipse rx="284" ry="118" className="art-bold" />
-          <ellipse rx="284" ry="104" className="art-hair" />
-          <Segments items={ECLIPTIC_TICKS} />
-        </g>
-        <ellipse rx="96" ry="284" className="art-line" />
-        <ellipse rx="196" ry="284" className="art-hair" />
       </g>
       <g transform={`rotate(${-TILT})`}>
         <line x1="0" y1="-372" x2="0" y2="372" className="art-line" />
@@ -112,6 +97,33 @@ export function Armillary({ ringTwist }: { ringTwist: number }) {
         <circle cy="372" r="7" className="art-fill-bg art-line" />
         <circle cy="-300" r="4" className="art-fill-accent" />
       </g>
+    </>
+  )
+}
+
+export function ArmillaryRings() {
+  return (
+    <>
+      <ellipse rx="300" ry="62" className="art-line" />
+      <ellipse rx="288" ry="52" className="art-hair" />
+      <g transform={`rotate(${-TILT})`}>
+        <ellipse rx="284" ry="96" className="art-line" />
+        <ellipse rx="284" ry="84" className="art-hair" />
+      </g>
+      <g transform={`rotate(${TILT})`}>
+        <ellipse rx="284" ry="118" className="art-bold" />
+        <ellipse rx="284" ry="104" className="art-hair" />
+        <Segments items={ECLIPTIC_TICKS} />
+      </g>
+      <ellipse rx="96" ry="284" className="art-line" />
+      <ellipse rx="196" ry="284" className="art-hair" />
+    </>
+  )
+}
+
+export function Globe() {
+  return (
+    <>
       <circle r="54" className="art-fill-bg" />
       <circle r="54" fill="url(#dv-crosshatch)" className="art-line" />
       <ellipse rx="22" ry="54" className="art-hair" />

@@ -1,25 +1,104 @@
+@property --tx {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --ty {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --rot {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --s {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 .dv-composition {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   contain: layout paint;
+  container-type: size;
 }
 
-.dv-composition__layer {
+.dv-composition__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.dv-composition__depth {
   position: absolute;
   inset: -2%;
   will-change: transform;
 }
 
-.dv-composition__layer svg {
+.dv-composition__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.dv-layer {
+  position: absolute;
+  transform: translate(calc(var(--tx) * 1%), calc(var(--ty) * 1%)) rotate(calc(var(--rot) * 1deg)) scale(var(--s));
+}
+
+.dv-layer svg {
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
+.dv-layer--full {
+  inset: 0;
+}
+
+.dv-layer--rays {
+  left: -14%;
+  top: -26%;
+  width: 140%;
+  height: 140%;
+}
+
+.dv-layer--sphere {
+  left: 18%;
+  top: 6%;
+  width: 76%;
+  height: 76%;
+}
+
+.dv-layer--rings {
+  left: 9.2105%;
+  top: 9.2105%;
+  width: 81.579%;
+  height: 81.579%;
+}
+
+.dv-layer--globe {
+  left: 42.105%;
+  top: 42.105%;
+  width: 15.789%;
+  height: 15.789%;
+}
+
 .dv-composition__slab {
   position: absolute;
+  transform: translateX(calc(var(--tx) * 1%));
   top: -20%;
   bottom: -20%;
   left: 38%;

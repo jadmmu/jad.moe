@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -47,7 +47,9 @@ function collectAssets(manifest: Manifest, keys: readonly string[]) {
   return { css: [...css], js: [...js] }
 }
 
-function head(target: PrerenderTarget, manifest: Manifest): string {
+const CRITICAL_FONTS = [/^big-shoulders-display-latin-wght-normal-.+\.woff2$/]
+
+function head(target: PrerenderTarget, manifest: Manifest, fonts: readonly string[]): string {
   const { css, js } = collectAssets(manifest, target.modules)
   return [
     `<title>${escapeText(target.title)}</title>`,
@@ -56,6 +58,7 @@ function head(target: PrerenderTarget, manifest: Manifest): string {
     `<meta property="og:title" content="${escapeAttr(target.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(target.description)}" />`,
     target.canonical && `<meta property="og:url" content="${target.canonical}" />`,
+    ...fonts.map((f) => `<link rel="preload" as="font" type="font/woff2" href="/${f}" crossorigin />`),
     ...css.map((f) => `<link rel="stylesheet" href="/${f}" />`),
     ...js.map((f) => `<link rel="modulepreload" href="/${f}" />`),
   ]
@@ -66,13 +69,15 @@ function head(target: PrerenderTarget, manifest: Manifest): string {
 const started = performance.now()
 const template = await readFile(path.join(dist, 'index.html'), 'utf8')
 const manifest = JSON.parse(await readFile(path.join(dist, '.vite', 'manifest.json'), 'utf8')) as Manifest
+const fonts = (await readdir(path.join(dist, '_app'))).filter((f) => CRITICAL_FONTS.some((re) => re.test(f))).map((f) => `_app/${f}`)
+if (fonts.length !== CRITICAL_FONTS.length) throw new Error('Critical font missing from build output')
 const server = (await import(pathToFileURL(path.join(ssrDist, 'entry-server.js')).href)) as ServerEntry
 
 for (const target of server.targets()) {
   const body = await server.render(target.url)
   const html = template
     .replace('<html lang="en">', `<html lang="en" data-theme="${target.theme}">`)
-    .replace('<!--app-head-->', head(target, manifest))
+    .replace('<!--app-head-->', head(target, manifest, fonts))
     .replace('<!--app-html-->', body)
   const out = path.join(dist, target.file)
   await mkdir(path.dirname(out), { recursive: true })
