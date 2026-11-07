@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { bodies, findPost } from '../../content/posts.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { ExternalLink } from '../components/ExternalLink.tsx'
-import { PostByline } from '../components/PostByline.tsx'
 import NotFound from './NotFound.tsx'
 
 const bodyComponents = new Map<string, ComponentType>()
@@ -28,56 +27,77 @@ export default function Post({ slug }: { slug: string }) {
   if (!post || !Body) return <NotFound />
 
   return (
-    <>
-      <article aria-labelledby="post-title">
-        <header className="mb-8">
-          <h1 id="post-title" className="text-3xl">
+    <div className="dv-article-layout">
+      <article aria-labelledby="post-title" className="dv-article">
+        <header className="dv-article__header">
+          <p className="dv-page-header__kicker dv-annotation" data-reveal>
+            <span className="dv-page-header__numeral">04</span>
+            <span>
+              Writings · <time dateTime={post.date}>{post.date}</time> · {post.readingMinutes} min read
+            </span>
+          </p>
+          <h1 id="post-title" className="dv-article__title dv-literary" data-reveal>
             {post.title}
           </h1>
-          <PostByline post={post} className="mt-3" />
           {post.commit && (
-            <p className="mt-1 text-sm text-fg-subtle">
-              Last updated: <time dateTime={post.commit.date}>{post.commit.date}</time> •{' '}
-              <ExternalLink href={post.commit.url}>Commit {post.commit.hash.slice(0, 7)}</ExternalLink>
+            <p className="dv-article__commit dv-annotation" data-reveal>
+              Last updated: <time dateTime={post.commit.date}>{post.commit.date}</time> ·{' '}
+              <ExternalLink href={post.commit.url} className="dv-link">
+                Commit {post.commit.hash.slice(0, 7)}
+              </ExternalLink>
             </p>
           )}
         </header>
         {post.toc.length > 0 && (
-          <nav aria-labelledby="toc-heading" className="card mb-10">
-            <h2 id="toc-heading" className="mb-3 text-lg">
+          <nav aria-labelledby="toc-heading" className="dv-toc" data-reveal>
+            <h2 id="toc-heading" className="dv-toc__heading dv-annotation">
               Table of Contents
             </h2>
-            <ul className="space-y-1.5">
+            <ol className="dv-toc__list">
               {post.toc.map((entry) => (
-                <li key={entry.id} className={entry.depth === 3 ? 'pl-4' : undefined}>
-                  <a href={`#${entry.id}`} className="text-fg-muted hover:text-accent">
+                <li key={entry.id} data-depth={entry.depth}>
+                  <a href={`#${entry.id}`} className="dv-toc__link">
                     {entry.text}
                   </a>
                 </li>
               ))}
-            </ul>
+            </ol>
           </nav>
         )}
-        <Suspense fallback={<p aria-busy="true">Loading article…</p>}>
-          <Body />
-        </Suspense>
+        <div className="dv-article__body">
+          <Suspense fallback={<p aria-busy="true">Loading article…</p>}>
+            <Body />
+          </Suspense>
+        </div>
       </article>
       {(post.older || post.newer) && (
-        <nav aria-label="More posts" className="mt-12 flex justify-between gap-4 border-t border-border pt-8 text-sm">
+        <nav aria-label="More posts" className="dv-pager">
           {post.older ? (
-            <DestinationLink to={{ kind: 'post', slug: post.older.slug }} className="inline-flex items-center gap-1.5" rel="prev">
-              <ArrowLeft aria-hidden="true" size={16} /> Older<span className="sr-only">: {post.older.title}</span>
+            <DestinationLink to={{ kind: 'post', slug: post.older.slug }} className="dv-pager__link" rel="prev">
+              <span className="dv-annotation">
+                <ArrowLeft aria-hidden="true" size={12} /> Older
+              </span>
+              <span className="dv-pager__title dv-literary">
+                <span className="sr-only">: </span>
+                {post.older.title}
+              </span>
             </DestinationLink>
           ) : (
             <span />
           )}
           {post.newer && (
-            <DestinationLink to={{ kind: 'post', slug: post.newer.slug }} className="inline-flex items-center gap-1.5" rel="next">
-              Newer<span className="sr-only">: {post.newer.title}</span> <ArrowRight aria-hidden="true" size={16} />
+            <DestinationLink to={{ kind: 'post', slug: post.newer.slug }} className="dv-pager__link dv-pager__link--next" rel="next">
+              <span className="dv-annotation">
+                Newer <ArrowRight aria-hidden="true" size={12} />
+              </span>
+              <span className="dv-pager__title dv-literary">
+                <span className="sr-only">: </span>
+                {post.newer.title}
+              </span>
             </DestinationLink>
           )}
         </nav>
       )}
-    </>
+    </div>
   )
 }

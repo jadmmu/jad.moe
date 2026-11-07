@@ -1,71 +1,88 @@
-import { FileText } from 'lucide-react'
+import { ArrowUpRight, FileText } from 'lucide-react'
 import type { Project } from '../../content/types.ts'
 import { findPost } from '../../content/posts.ts'
+import { PROJECT_CATEGORIES } from '../../content/projects.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { ExternalLink } from './ExternalLink.tsx'
 import { Inline } from './Inline.tsx'
 
-const STATUS_LABEL = { active: 'WIP', complete: 'Complete' } as const
+const STATUS_LABEL = { active: 'In progress', complete: 'Complete' } as const
 
-export function ProjectCard({
-  project,
-  variant = 'full',
-  headingLevel = 2,
-}: {
-  project: Project
-  variant?: 'full' | 'summary'
-  headingLevel?: 2 | 3
-}) {
-  const Heading = headingLevel === 2 ? 'h2' : 'h3'
-  const text = variant === 'summary' ? (project.summary ?? project.description) : project.description
+const categoryLabel = (id: string) => PROJECT_CATEGORIES.find((c) => c.id === id)?.label ?? id
+
+export function ProjectCard({ project, index }: { project: Project; index: number }) {
   const related = (project.relatedPosts ?? []).map(findPost).filter((p) => p !== undefined)
+  const headingId = `project-${project.id}`
 
   return (
-    <article className="card" aria-labelledby={`project-${project.id}`} data-project={project.id}>
-      <Heading id={`project-${project.id}`} className="text-xl">
-        {project.status && variant === 'full' && (
-          <span className="mr-2 font-mono text-sm font-normal text-fg-subtle">{STATUS_LABEL[project.status]}</span>
-        )}
-        {project.repositoryUrl ? (
-          <ExternalLink href={project.repositoryUrl} className="text-fg hover:text-accent-strong">
-            {project.title}
-          </ExternalLink>
-        ) : (
-          project.title
-        )}
-      </Heading>
-      <p className="mt-3 text-fg-muted">
-        <Inline text={text} />
+    <article className="dv-artifact" aria-labelledby={headingId} data-project={project.id} data-reveal>
+      <p className="dv-artifact__index" aria-hidden="true">
+        A-{String(index + 1).padStart(2, '0')}
       </p>
-      {variant === 'full' && project.details && (
-        <p className="mt-3 text-sm text-fg-subtle">
-          <Inline text={project.details} />
-        </p>
-      )}
-      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technologies">
-        {project.technologies.map((t) => (
-          <li key={t} className="tag">
-            {t}
-          </li>
-        ))}
-      </ul>
-      {variant === 'full' && (project.documentationUrl || related.length > 0) && (
-        <ul className="mt-4 space-y-1 text-sm">
-          {project.documentationUrl && (
-            <li>
-              <ExternalLink href={project.documentationUrl} className="inline-flex items-center gap-1.5">
-                <FileText aria-hidden="true" size={16} />
-                View Full Report (PDF)
-              </ExternalLink>
-            </li>
+      <div className="dv-artifact__body">
+        <h2 id={headingId} className="dv-artifact__title dv-display">
+          {project.repositoryUrl ? (
+            <ExternalLink href={project.repositoryUrl}>{project.title}</ExternalLink>
+          ) : (
+            project.title
           )}
-          {related.map((post) => (
-            <li key={post.slug}>
-              <DestinationLink to={{ kind: 'post', slug: post.slug }}>Writing: {post.title}</DestinationLink>
-            </li>
-          ))}
-        </ul>
-      )}
+        </h2>
+        <p className="dv-artifact__description">
+          <Inline text={project.description} />
+        </p>
+        {project.details && (
+          <p className="dv-artifact__details">
+            <Inline text={project.details} />
+          </p>
+        )}
+        {(project.repositoryUrl || project.documentationUrl || related.length > 0) && (
+          <ul className="dv-artifact__links">
+            {project.repositoryUrl && (
+              <li>
+                <ExternalLink href={project.repositoryUrl} className="dv-artifact__link">
+                  Repository
+                  <ArrowUpRight aria-hidden="true" size={14} />
+                </ExternalLink>
+              </li>
+            )}
+            {project.documentationUrl && (
+              <li>
+                <ExternalLink href={project.documentationUrl} className="dv-artifact__link">
+                  <FileText aria-hidden="true" size={14} />
+                  View Full Report (PDF)
+                </ExternalLink>
+              </li>
+            )}
+            {related.map((post) => (
+              <li key={post.slug}>
+                <DestinationLink to={{ kind: 'post', slug: post.slug }} className="dv-artifact__link dv-artifact__link--writing">
+                  Writing: {post.title}
+                </DestinationLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <dl className="dv-artifact__specs">
+        <div>
+          <dt>Status</dt>
+          <dd data-status={project.status ?? 'unstated'}>{project.status ? STATUS_LABEL[project.status] : '—'}</dd>
+        </div>
+        <div>
+          <dt>Field</dt>
+          <dd>{project.categories.map(categoryLabel).join(' · ')}</dd>
+        </div>
+        <div>
+          <dt>Stack</dt>
+          <dd>
+            <ul aria-label="Technologies" className="dv-artifact__stack">
+              {project.technologies.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      </dl>
     </article>
   )
 }

@@ -21,7 +21,7 @@ const SECTION_META: Record<Section, PageMeta> = {
   projects: { title: 'Projects — Jad Assaf', description: 'Projects by Jad Assaf: compilers, kernel programming, GPU simulation, and analysis tooling.' },
   research: { title: 'Research — Jad Assaf', description: researchIntro },
   interests: { title: 'Interests — Jad Assaf', description: interestsIntro },
-  writing: { title: 'Blog — jad.moe', description: 'Articles by Jad Assaf.' },
+  writing: { title: 'Writings — Jad Assaf', description: 'Articles by Jad Assaf.' },
   reports: { title: 'Technical Reports — Jad Assaf', description: reportsIntro },
   contact: { title: 'Contact — Jad Assaf', description: 'How to reach Jad Assaf.' },
 }

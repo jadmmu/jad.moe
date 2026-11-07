@@ -5,20 +5,26 @@ import { PageHeader } from '../components/PageHeader.tsx'
 export default function Reports() {
   return (
     <>
-      <PageHeader title="Technical Reports">{reportsIntro}</PageHeader>
+      <PageHeader title="Technical Reports" kicker="Relatio">
+        {reportsIntro}
+      </PageHeader>
       {reports.length === 0 ? (
-        <p className="italic text-fg-subtle">{reportsPendingNote}</p>
+        <p className="dv-pending" data-reveal>
+          {reportsPendingNote}
+        </p>
       ) : (
-        <ul className="space-y-6">
+        <ol className="dv-codex">
           {reports.map((r) => (
-            <li key={r.id} className="card">
-              <h2 className="text-xl">
-                <ExternalLink href={r.url}>{r.title}</ExternalLink>
+            <li key={r.id} className="dv-codex__entry" data-reveal>
+              <h2 className="dv-codex__title dv-literary">
+                <ExternalLink href={r.url} className="dv-codex__link">
+                  {r.title}
+                </ExternalLink>
               </h2>
-              <p className="mt-3 text-fg-muted">{r.summary}</p>
+              <p className="dv-codex__meta">{r.summary}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </>
   )

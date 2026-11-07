@@ -2,29 +2,36 @@ import { Rss } from 'lucide-react'
 import { posts } from '../../content/posts.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
-import { PostByline } from '../components/PostByline.tsx'
 
 export default function Writing() {
   return (
     <>
-      <PageHeader title="Blog">
-        <a href="/rss.xml" className="inline-flex items-center gap-1.5">
-          <Rss aria-hidden="true" size={16} />
+      <PageHeader title="Writings" kicker={`Litterae · ${posts.length} essays`} />
+      <p className="dv-feed" data-reveal>
+        <a href="/rss.xml" className="dv-feed__link">
+          <Rss aria-hidden="true" size={14} />
           RSS Feed
         </a>
-      </PageHeader>
+      </p>
       {posts.length === 0 ? (
         <p>Posts coming soon.</p>
       ) : (
-        <ol className="space-y-6">
-          {posts.map((post) => (
-            <li key={post.slug} className="card">
-              <h2 className="text-xl">
-                <DestinationLink to={{ kind: 'post', slug: post.slug }} className="text-fg hover:text-accent-strong">
+        <ol className="dv-codex">
+          {posts.map((post, i) => (
+            <li key={post.slug} className="dv-codex__entry" data-reveal>
+              <p className="dv-codex__folio" aria-hidden="true">
+                {String(posts.length - i).padStart(2, '0')}
+              </p>
+              <h2 className="dv-codex__title dv-literary">
+                <DestinationLink to={{ kind: 'post', slug: post.slug }} className="dv-codex__link">
                   {post.title}
                 </DestinationLink>
               </h2>
-              <PostByline post={post} className="mt-2" />
+              <p className="dv-codex__meta dv-annotation">
+                <time dateTime={post.date}>{post.date}</time>
+                <span aria-hidden="true">·</span>
+                {post.readingMinutes} min read
+              </p>
             </li>
           ))}
         </ol>

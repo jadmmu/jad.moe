@@ -1,39 +1,110 @@
-import { contactLinks, profile } from '../../content/profile.ts'
+import { useUiStore } from '../../app/store.ts'
+import { profile } from '../../content/profile.ts'
 import { featuredProjects } from '../../content/projects.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
-import { ContactList } from '../components/ContactList.tsx'
-import { ProjectCard } from '../components/ProjectCard.tsx'
+import { Composition } from '../composition/Composition.tsx'
+import { KineticMenu } from '../menu/KineticMenu.tsx'
+import { MotionControl, PilgrimageInvitation, Quotation, SecondaryNav, SocialLinks } from '../components/Chrome.tsx'
+import { CopyEmail } from '../components/CopyEmail.tsx'
+import { Inline } from '../components/Inline.tsx'
+import '../layout/home.css'
 
 export default function Home() {
+  const preview = useUiStore((s) => s.previewSection)
+
   return (
     <>
-      <section aria-labelledby="hero-name" className="text-center">
-        <img
-          src={profile.portrait.src}
-          alt={profile.portrait.alt}
-          width={180}
-          height={180}
-          className="mx-auto mb-6 size-44 rounded-md border-2 border-accent object-cover"
-        />
-        <h1 id="hero-name" className="text-3xl">
-          {profile.name}
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-fg-muted">{profile.intro}</p>
-        <ContactList links={contactLinks} className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm" />
+      <section className="dv-home" aria-labelledby="hero-name">
+        <div className="dv-home__art">
+          <Composition compositionKey={preview ?? 'home'} variant="stage" />
+        </div>
+
+        <header className="dv-home__top">
+          <p className="dv-annotation dv-home__mark" data-reveal>
+            <span className="dv-home__mark-title">Divina</span> · The Index
+          </p>
+          <SecondaryNav className="dv-home__secondary" />
+        </header>
+
+        <div className="dv-home__menu" data-reveal>
+          <KineticMenu variant="stage" />
+        </div>
+
+        <div className="dv-home__identity">
+          <p className="dv-annotation dv-home__kicker" data-reveal>
+            <span className="dv-home__kicker-rule" aria-hidden="true" />
+            Index of the works of
+          </p>
+          <h1 id="hero-name" className="dv-home__name dv-display" data-reveal>
+            <span className="dv-home__name-line">Jad</span>
+            <span className="dv-home__name-line dv-home__name-line--offset">Assaf</span>
+          </h1>
+          <p className="dv-home__disciplines" data-reveal>
+            Mathematics <span aria-hidden="true">/</span> Physics <span aria-hidden="true">/</span> Engineering
+          </p>
+        </div>
+
+        <footer className="dv-home__bottom">
+          <Quotation className="dv-home__quote" />
+          <div className="dv-home__contact">
+            <p className="dv-home__email">
+              <a href={`mailto:${profile.email}`} className="dv-link">
+                {profile.email}
+              </a>
+              <CopyEmail email={profile.email} />
+            </p>
+            <p className="dv-annotation">
+              <a href={profile.resume} className="dv-link">
+                Résumé (PDF)
+              </a>
+              <span aria-hidden="true"> · </span>
+              Discord jadmmu
+            </p>
+          </div>
+          <PilgrimageInvitation />
+        </footer>
       </section>
 
-      <section aria-labelledby="recent-projects" className="mt-16">
-        <h2 id="recent-projects" className="mb-6 text-2xl">
-          Recent Projects
-        </h2>
-        <div className="space-y-6">
-          {featuredProjects.map((p) => (
-            <ProjectCard key={p.id} project={p} variant="summary" headingLevel={3} />
-          ))}
+      <section className="dv-dossier" aria-labelledby="recent-projects">
+        <div className="dv-dossier__intro">
+          <p className="dv-annotation">Dossier · Prologue</p>
+          <p className="dv-dossier__lead dv-literary">{profile.intro}</p>
         </div>
-        <p className="mt-8 text-center">
-          <DestinationLink to={{ kind: 'section', section: 'projects' }}>View all projects →</DestinationLink>
-        </p>
+        <div className="dv-dossier__works">
+          <h2 id="recent-projects" className="dv-dossier__heading dv-display">
+            Recent Projects
+          </h2>
+          <ol className="dv-dossier__list">
+            {featuredProjects.map((p, i) => (
+              <li key={p.id} className="dv-dossier__item" data-project={p.id}>
+                <span className="dv-annotation" aria-hidden="true">
+                  A-{String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="dv-dossier__title dv-display">
+                  {p.repositoryUrl ? (
+                    <a href={p.repositoryUrl} target="_blank" rel="noopener noreferrer">
+                      {p.title}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    p.title
+                  )}
+                </h3>
+                <p className="dv-dossier__summary">
+                  <Inline text={p.summary ?? p.description} />
+                </p>
+                <p className="dv-annotation">{p.technologies.join(' · ')}</p>
+              </li>
+            ))}
+          </ol>
+          <DestinationLink to={{ kind: 'section', section: 'projects' }} className="dv-dossier__more dv-annotation">
+            View all projects →
+          </DestinationLink>
+        </div>
+        <div className="dv-dossier__colophon">
+          <SocialLinks />
+          <MotionControl />
+        </div>
       </section>
     </>
   )

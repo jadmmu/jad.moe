@@ -1,14 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const NAV: readonly [string, string, string][] = [
-  ['About', '/about.html', 'About'],
-  ['Projects', '/projects.html', 'Projects'],
-  ['Research', '/research.html', 'Research'],
-  ['Interests', '/interests.html', 'Areas of Interest'],
-  ['Blog', '/blog.html', 'Blog'],
-  ['Reports', '/reports.html', 'Technical Reports'],
-  ['Contact', '/contact.html', 'Contact'],
-  ['Home', '/', 'Jad Assaf'],
+const NAV: readonly [string, string, string, 'Primary' | 'Secondary'][] = [
+  ['About', '/about.html', 'About', 'Primary'],
+  ['Projects', '/projects.html', 'Projects', 'Primary'],
+  ['Research', '/research.html', 'Research', 'Primary'],
+  ['Interests', '/interests.html', 'Areas of Interest', 'Secondary'],
+  ['Writings', '/blog.html', 'Writings', 'Primary'],
+  ['Reports', '/reports.html', 'Technical Reports', 'Secondary'],
+  ['Contact', '/contact.html', 'Contact', 'Primary'],
 ]
 
 const POSTS = [
@@ -41,12 +40,16 @@ test('homepage loads with content and no console errors', async ({ page }) => {
 test('main navigation works client-side and keeps aria-current in sync with the URL', async ({ page }) => {
   await page.goto('/')
   await markDocument(page)
-  for (const [label, path, heading] of NAV) {
-    await primaryNav(page).getByRole('link', { name: label, exact: true }).click()
+  for (const [label, path, heading, nav] of NAV) {
+    await page.getByRole('navigation', { name: nav }).getByRole('link', { name: label, exact: true }).click()
     await expect(page).toHaveURL(path)
     await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible()
-    await expect(primaryNav(page).locator('[aria-current="page"]')).toHaveText(label)
+    await expect(page.getByRole('navigation', { name: nav }).getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('[aria-current="page"]:visible')).toHaveCount(1)
   }
+  await page.getByRole('link', { name: 'Jad Assaf, home' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('heading', { level: 1, name: 'Jad Assaf' })).toBeVisible()
   expect(await sameDocument(page)).toBe(true)
 })
 

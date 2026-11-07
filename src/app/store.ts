@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Section } from './routes.ts'
 
 export type TransitionPhase = 'idle' | 'leaving' | 'entering'
 
@@ -20,6 +21,8 @@ interface UiState {
   pendingPath: string | null
   motion: MotionPreference
   systemPrefersReducedMotion: boolean
+  previewSection: Section | null
+  setPreviewSection: (section: Section | null) => void
   setTransition: (transition: TransitionPhase, pendingPath?: string | null) => void
   setMotion: (motion: MotionPreference) => void
   setSystemPrefersReducedMotion: (value: boolean) => void
@@ -30,6 +33,8 @@ export const useUiStore = create<UiState>()((set) => ({
   pendingPath: null,
   motion: 'system',
   systemPrefersReducedMotion: false,
+  previewSection: null,
+  setPreviewSection: (previewSection) => set({ previewSection }),
   setTransition: (transition, pendingPath = null) => set({ transition, pendingPath }),
   setMotion: (motion) => {
     try {

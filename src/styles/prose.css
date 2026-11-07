@@ -2,88 +2,142 @@
 
 .prose {
   color: var(--dv-fg);
+  font-size: 1.0625rem;
+  line-height: 1.75;
   overflow-wrap: break-word;
 }
 
 .prose > * + * {
-  margin-top: var(--dv-space-4);
+  margin-top: 1.15em;
+}
+
+.prose h2,
+.prose h3 {
+  font-family: var(--dv-font-serif);
+  font-weight: 650;
+  line-height: 1.15;
+  scroll-margin-top: 5rem;
 }
 
 .prose h2 {
-  font-size: var(--dv-text-2xl);
-  margin-top: var(--dv-space-12);
+  font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+  margin-top: 2.6em;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--dv-line);
 }
 
 .prose h3 {
-  font-size: var(--dv-text-xl);
-  margin-top: var(--dv-space-8);
+  font-size: clamp(1.35rem, 1.8vw, 1.6rem);
+  margin-top: 2em;
 }
 
 .prose .heading-anchor {
-  margin-left: var(--dv-space-2);
+  margin-left: 0.4em;
   color: var(--dv-fg-subtle);
   text-decoration: none;
   font-family: var(--dv-font-mono);
-  font-size: 0.8em;
+  font-size: 0.6em;
+  vertical-align: 0.2em;
 }
 
 .prose .heading-anchor:hover,
 .prose .heading-anchor:focus-visible {
-  color: var(--dv-accent);
+  color: var(--dv-accent-ink);
+}
+
+.prose a {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--dv-accent) 70%, transparent);
+}
+
+.prose a:hover {
+  color: var(--dv-accent-ink);
+}
+
+.prose strong {
+  color: var(--dv-fg);
+  font-weight: 650;
 }
 
 .prose ul,
 .prose ol {
-  padding-left: var(--dv-space-6);
+  padding-left: 1.4em;
 }
 
 .prose ul {
-  list-style: disc;
+  list-style: square;
+}
+
+.prose ul li::marker {
+  color: var(--dv-accent);
 }
 
 .prose ol {
   list-style: decimal;
 }
 
+.prose ol li::marker {
+  font-family: var(--dv-font-mono);
+  font-size: 0.85em;
+  color: var(--dv-fg-subtle);
+}
+
 .prose li + li {
-  margin-top: var(--dv-space-1);
+  margin-top: 0.4em;
 }
 
 .prose blockquote {
-  border-left: var(--dv-border-accent-width) solid var(--dv-border);
-  padding-left: var(--dv-space-4);
+  border-left: 3px solid var(--dv-accent);
+  padding-left: 1.1em;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-size: 1.2em;
   color: var(--dv-fg-muted);
 }
 
 .prose pre {
-  padding: var(--dv-space-4);
-  border-radius: var(--dv-radius-md);
-  border: var(--dv-border-width) solid var(--dv-border);
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--dv-line);
+  border-left: 3px solid var(--dv-line-strong);
   overflow-x: auto;
-  font-size: var(--dv-text-sm);
-  line-height: 1.55;
+  font-size: 0.86rem;
+  line-height: 1.6;
 }
 
 .prose table {
   border-collapse: collapse;
   display: block;
   overflow-x: auto;
+  font-size: 0.95em;
 }
 
 .prose th,
 .prose td {
-  border: var(--dv-border-width) solid var(--dv-border);
-  padding: var(--dv-space-2) var(--dv-space-3);
+  border-bottom: 1px solid var(--dv-line);
+  padding: 0.5rem 0.9rem;
   text-align: left;
+}
+
+.prose th {
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-type-annotation);
+  letter-spacing: var(--dv-tracking-annotation);
+  text-transform: uppercase;
+  color: var(--dv-fg-subtle);
+  border-bottom-color: var(--dv-line-strong);
+}
+
+.prose .katex {
+  font-size: 1.08em;
 }
 
 .prose .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: var(--dv-space-2) 0;
+  padding: 0.75rem 0;
 }
 
 .prose hr {
   border: 0;
-  border-top: var(--dv-border-width) solid var(--dv-border);
+  border-top: 1px solid var(--dv-line);
 }

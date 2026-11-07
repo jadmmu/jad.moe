@@ -1,0 +1,224 @@
+.dv-wordmark {
+  display: inline-grid;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: var(--dv-fg);
+}
+
+.dv-wordmark__name {
+  font-size: clamp(1.6rem, 2.1vw, 2.2rem);
+  font-weight: 850;
+  line-height: 0.9;
+}
+
+.dv-wordmark:hover .dv-wordmark__name {
+  color: var(--dv-accent-ink);
+}
+
+.dv-wordmark__sub {
+  color: var(--dv-fg-subtle);
+}
+
+.dv-secondary ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dv-secondary__link {
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-type-annotation);
+  letter-spacing: var(--dv-tracking-annotation);
+  text-transform: uppercase;
+  color: var(--dv-fg-muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.dv-secondary__link:hover,
+.dv-secondary__link[aria-current='page'] {
+  color: var(--dv-fg);
+  border-bottom-color: var(--dv-accent);
+}
+
+.dv-invitation {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  gap: 0.35rem;
+  padding: 0.9rem 2.2rem 0.9rem 1.4rem;
+  color: var(--dv-invitation);
+  text-decoration: none;
+}
+
+.dv-invitation::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--dv-invitation);
+  transform: skewX(var(--dv-skew));
+  transition:
+    background-color var(--dv-duration-hover) var(--dv-ease-standard),
+    transform var(--dv-duration-hover) var(--dv-ease-standard);
+}
+
+.dv-invitation::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--dv-invitation);
+  transform: rotate(45deg);
+}
+
+.dv-invitation__kicker {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.dv-invitation__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.3rem, 1.7vw, 1.75rem);
+  line-height: 1;
+}
+
+.dv-invitation__arrow {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform var(--dv-duration-hover) var(--dv-ease-standard);
+}
+
+.dv-invitation:hover,
+.dv-invitation:focus-visible {
+  color: var(--dv-ink);
+}
+
+.dv-invitation:hover::before,
+.dv-invitation:focus-visible::before {
+  background: var(--dv-invitation);
+  transform: skewX(var(--dv-skew)) translateX(0.25rem);
+}
+
+.dv-invitation:hover .dv-invitation__arrow {
+  transform: translateX(0.35rem);
+}
+
+.dv-invitation--compact {
+  padding: 0.7rem 1.6rem 0.7rem 1rem;
+}
+
+.dv-invitation--compact .dv-invitation__label {
+  font-size: 1.2rem;
+}
+
+.dv-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dv-socials__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0;
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-type-annotation);
+  letter-spacing: var(--dv-tracking-annotation);
+  text-transform: uppercase;
+  color: var(--dv-fg-muted);
+  text-decoration: none;
+}
+
+.dv-socials__link:hover {
+  color: var(--dv-accent-ink);
+}
+
+.dv-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dv-motion select {
+  font: inherit;
+  letter-spacing: 0.08em;
+  color: var(--dv-fg);
+  background: var(--dv-surface-raised);
+  border: 1px solid var(--dv-line-strong);
+  padding: 0.3rem 0.5rem;
+}
+
+.dv-quote {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.dv-quote__text {
+  margin: 0;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--dv-type-quote);
+  line-height: 1.2;
+  color: var(--dv-fg);
+}
+
+.dv-quote__text::before {
+  content: '«';
+  color: var(--dv-accent-ink);
+  margin-right: 0.2em;
+}
+
+.dv-quote__text::after {
+  content: '»';
+  color: var(--dv-accent-ink);
+  margin-left: 0.2em;
+}
+
+.dv-quote cite {
+  font-style: normal;
+}
+
+.dv-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dv-z-curtain);
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateX(-115%);
+}
+
+.dv-curtain__band {
+  position: absolute;
+  inset: 0 -30vw;
+  background: var(--dv-slab);
+  transform: skewX(var(--dv-diagonal));
+}
+
+.dv-curtain__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -30vw;
+  width: 1.4rem;
+  background: var(--dv-accent);
+  transform: skewX(var(--dv-diagonal));
+}

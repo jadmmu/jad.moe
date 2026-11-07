@@ -20,8 +20,13 @@ const threeLoaded = (page: Page) => page.evaluate(() => '__THREE__' in window)
 test('browsing the Index never downloads the immersive renderer', async ({ page }) => {
   const requests = trackRequests(page)
   await page.goto('/')
-  for (const label of ['About', 'Projects', 'Research', 'Interests', 'Blog', 'Reports', 'Contact']) {
+  for (const label of ['About', 'Projects', 'Research', 'Writings', 'Contact']) {
+    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: label, exact: true }).hover()
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: label, exact: true }).click()
+    await expect(page.locator('h1')).toBeVisible()
+  }
+  for (const label of ['Interests', 'Reports']) {
+    await page.getByRole('navigation', { name: 'Secondary' }).getByRole('link', { name: label, exact: true }).click()
     await expect(page.locator('h1')).toBeVisible()
   }
   await page.goto('/posts/2026-07-27-ssa-construction.html')

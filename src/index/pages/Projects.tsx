@@ -6,6 +6,8 @@ import { ProjectCard } from '../components/ProjectCard.tsx'
 
 const FILTERS = [{ id: null, label: 'All' }, ...PROJECT_CATEGORIES]
 
+const countFor = (id: string | null) => (id ? projects.filter((p) => p.categories.some((c) => c === id)).length : projects.length)
+
 export default function Projects() {
   const [params, setParams] = useSearchParams()
   const isClient = useIsClient()
@@ -15,21 +17,24 @@ export default function Projects() {
 
   return (
     <>
-      <PageHeader title="Projects" />
-      <nav aria-label="Filter projects by category" className="mb-8">
-        <ul className="flex flex-wrap gap-2">
+      <PageHeader title="Projects" kicker={`Works · ${projects.length} artifacts`} />
+      <nav aria-label="Filter projects by category" className="dv-filter" data-reveal>
+        <ul>
           {FILTERS.map((f) => (
             <li key={f.label}>
               <a
                 href={f.id ? `?category=${f.id}` : '?'}
                 aria-current={active === f.id ? 'true' : undefined}
-                className="inline-block rounded-sm border border-border px-3 py-1 font-mono text-sm text-fg-muted no-underline hover:text-fg aria-[current=true]:border-accent aria-[current=true]:bg-accent aria-[current=true]:text-bg"
+                className="dv-filter__link"
                 onClick={(e) => {
                   e.preventDefault()
                   setParams(f.id ? { category: f.id } : {}, { preventScrollReset: true })
                 }}
               >
                 {f.label}
+                <span className="dv-filter__count" aria-hidden="true">
+                  {countFor(f.id)}
+                </span>
               </a>
             </li>
           ))}
@@ -38,9 +43,9 @@ export default function Projects() {
       <p role="status" className="sr-only">
         {`${visible.length} project${visible.length === 1 ? '' : 's'} shown`}
       </p>
-      <div className="space-y-6">
+      <div className="dv-catalogue">
         {visible.map((p) => (
-          <ProjectCard key={p.id} project={p} />
+          <ProjectCard key={p.id} project={p} index={projects.indexOf(p)} />
         ))}
       </div>
     </>

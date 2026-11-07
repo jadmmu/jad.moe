@@ -2,9 +2,9 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { useDestination } from '../navigation/NavigationProvider.tsx'
 import { modeOf, pathFor, type Destination, type Section } from '../routes.ts'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
-import { SiteFooter } from './SiteFooter.tsx'
-import { SiteNav } from './SiteNav.tsx'
-import { useDocumentSync, useMotionPreferenceSync, useRouteFocus } from './effects.ts'
+import { useDocumentSync, useMotionPreferenceSync, useRouteCommitSignal, useRouteFocus } from './effects.ts'
+import { InteriorFrame } from '../../index/layout/InteriorFrame.tsx'
+import { RouteTransitions } from '../../index/motion/RouteTransitions.tsx'
 import Home from '../../index/pages/Home.tsx'
 import About from '../../index/pages/About.tsx'
 import Projects from '../../index/pages/Projects.tsx'
@@ -47,6 +47,7 @@ export function Shell() {
   const resetKey = pathFor(dest)
   useDocumentSync(dest)
   useRouteFocus()
+  useRouteCommitSignal()
   useMotionPreferenceSync()
 
   return (
@@ -60,17 +61,20 @@ export function Shell() {
             <PilgrimageRoot realm={dest.realm} />
           </Suspense>
         </ErrorBoundary>
+      ) : dest.kind === 'section' && dest.section === 'home' ? (
+        <main id="main" tabIndex={-1} className="outline-none">
+          <ErrorBoundary resetKey={resetKey}>
+            <Home />
+          </ErrorBoundary>
+        </main>
       ) : (
-        <>
-          <SiteNav />
-          <main id="main" tabIndex={-1} className="mx-auto max-w-measure px-6 py-12 outline-none">
-            <ErrorBoundary resetKey={resetKey}>
-              <IndexPage dest={dest} />
-            </ErrorBoundary>
-          </main>
-          <SiteFooter />
-        </>
+        <InteriorFrame dest={dest}>
+          <ErrorBoundary resetKey={resetKey}>
+            <IndexPage dest={dest} />
+          </ErrorBoundary>
+        </InteriorFrame>
       )}
+      <RouteTransitions />
     </div>
   )
 }
