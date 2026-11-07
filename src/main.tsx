@@ -15,5 +15,5 @@ const tree = (
   </StrictMode>
 )
 
-if (container.hasChildNodes()) hydrateRoot(container, tree)
+if (container.firstElementChild) hydrateRoot(container, tree)
 else createRoot(container).render(tree)

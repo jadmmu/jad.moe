@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -43,6 +44,9 @@ createServer(async (req, res) => {
   const file = await resolve(pathname)
   const status = file ? 200 : 404
   const target = file ?? path.join(root, '404.html')
-  res.writeHead(status, { 'content-type': TYPES[path.extname(target)] ?? 'application/octet-stream' })
-  res.end(await readFile(target))
+  const type = TYPES[path.extname(target)] ?? 'application/octet-stream'
+  const body = await readFile(target)
+  const gzip = /gzip/.test(req.headers['accept-encoding'] ?? '') && /text|javascript|xml|json|svg/.test(type)
+  res.writeHead(status, { 'content-type': type, ...(gzip && { 'content-encoding': 'gzip', vary: 'accept-encoding' }) })
+  res.end(gzip ? gzipSync(body) : body)
 }).listen(port, () => console.log(`serving ${root} at http://localhost:${port} (GitHub Pages semantics)`))
