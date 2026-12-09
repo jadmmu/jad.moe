@@ -1,24 +1,20 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { COMPOSITIONS, layerVars, type CompositionKey, type GlyphKey, type LayerName } from './compositions.ts'
-import { Arch, ArmillaryFrame, ArmillaryRings, ArtDefs, Globe, GlyphAbout, GlyphContact, GlyphProjects, GlyphResearch, GlyphWriting, Pilgrim, Rays } from './art.tsx'
-import { EASE, duration, geometryShift, motionDisabled, parallax, textEntrance } from '../motion/primitives.ts'
+import { ARTWORKS, artworkSrc, artworkSrcSet } from '../../content/artworks.ts'
+import { COMPOSITIONS, captionFor, layerVars, type CompositionKey, type LayerName } from './compositions.ts'
+import { Arch, ArmillaryFrame, ArmillaryRings, ArtDefs, Globe, Rays } from './art.tsx'
+import { AirfoilStudy, CompassAndAvatar, ExplodedAssembly, OpenRing, Perspective, Ruler, VortexStreet, type OverlayKey } from './engineering.tsx'
+import { PLATES, plateBox, type PlateId } from './plates.ts'
+import { EASE, drawLines, duration, geometryShift, motionDisabled, parallax, plateReveal, textEntrance } from '../motion/primitives.ts'
+import { useAvatarId } from '../identity/useAvatar.ts'
 import './composition.css'
 
 gsap.registerPlugin(useGSAP)
 
-const GLYPHS: Record<GlyphKey, (props: { showImage: boolean }) => ReactNode> = {
-  about: GlyphAbout,
-  projects: GlyphProjects,
-  research: GlyphResearch,
-  writing: GlyphWriting,
-  contact: GlyphContact,
-}
-
-const GLYPH_KEYS = Object.keys(GLYPHS) as GlyphKey[]
-
 const LAYERS: readonly LayerName[] = ['rays', 'sphere', 'rings', 'arch', 'slab']
+const OVERLAY_KEYS: readonly OverlayKey[] = ['ruler', 'compass', 'airfoil', 'vortex', 'perspective', 'ring', 'assembly']
+const SIZES = '(min-width: 64rem) 46vw, 90vw'
 
 function Svg({ box, children }: { box: string; children: ReactNode }) {
   return (
@@ -28,11 +24,76 @@ function Svg({ box, children }: { box: string; children: ReactNode }) {
   )
 }
 
+const pct = (n: number) => `${n / 10}%`
+
+function PlateArt({ id, priority }: { id: PlateId; priority: boolean }) {
+  const plate = PLATES[id]
+  const art = ARTWORKS[plate.art]
+  const img = useRef<HTMLImageElement>(null)
+  const [mask, setMask] = useState<string | null>(null)
+  const ink = plate.variant === 'ink'
+
+  useEffect(() => {
+    const el = img.current
+    if (!el) return
+    const ready = () => {
+      el.dataset.loaded = ''
+      if (ink) setMask(el.currentSrc || el.src)
+    }
+    if (el.complete && el.naturalWidth) ready()
+    else el.addEventListener('load', ready, { once: true })
+    return () => el.removeEventListener('load', ready)
+  }, [ink])
+
+  const box = plateBox(id)
+  return (
+    <div
+      className={`dv-plate dv-plate--${plate.variant}`}
+      data-plate-art={plate.art}
+      style={{ left: pct(box.x), top: pct(box.y), width: pct(box.w), height: pct(box.h), clipPath: `url(#dv-clip-${plate.clip})` }}
+    >
+      <img
+        ref={img}
+        src={artworkSrc(art, plate.variant, art.widths[0]!)}
+        srcSet={artworkSrcSet(art, plate.variant)}
+        sizes={SIZES}
+        alt=""
+        decoding="async"
+        fetchPriority={priority ? 'auto' : 'low'}
+        className="dv-plate__img"
+      />
+      {ink && <div className="dv-plate__ink" style={mask ? { maskImage: `url("${mask}")`, WebkitMaskImage: `url("${mask}")` } : undefined} />}
+    </div>
+  )
+}
+
+function Overlay({ name }: { name: OverlayKey }) {
+  const avatar = useAvatarId()
+  switch (name) {
+    case 'ruler':
+      return <Ruler />
+    case 'compass':
+      return <CompassAndAvatar avatar={avatar} />
+    case 'airfoil':
+      return <AirfoilStudy />
+    case 'vortex':
+      return <VortexStreet />
+    case 'perspective':
+      return <Perspective />
+    case 'ring':
+      return <OpenRing />
+    case 'assembly':
+      return <ExplodedAssembly />
+  }
+}
+
 export function Composition({ compositionKey, variant }: { compositionKey: CompositionKey; variant: 'stage' | 'header' }) {
   const config = COMPOSITIONS[compositionKey]
-  const [initial] = useState(() => layerVars(config))
-  const [initialGlyph] = useState(config.glyph)
-  const [portraitLoaded, setPortraitLoaded] = useState(config.glyph === 'about')
+  const [initial] = useState(() => ({ vars: layerVars(config), plate: config.plate, overlay: config.overlay }))
+  const plates = useRef(new Set<PlateId>()).current
+  const overlays = useRef(new Set<OverlayKey>()).current
+  plates.add(config.plate)
+  if (config.overlay) overlays.add(config.overlay)
   const scope = useRef<HTMLDivElement>(null)
   const first = useRef(true)
   const depth = {
@@ -40,10 +101,6 @@ export function Composition({ compositionKey, variant }: { compositionKey: Compo
     mid: useRef<HTMLDivElement>(null),
     front: useRef<HTMLDivElement>(null),
   }
-
-  useEffect(() => {
-    if (config.glyph === 'about') setPortraitLoaded(true)
-  }, [config.glyph])
 
   useGSAP(
     () => {
@@ -54,16 +111,11 @@ export function Composition({ compositionKey, variant }: { compositionKey: Compo
       const q = gsap.utils.selector(scope)
       const vars = layerVars(config)
       for (const layer of LAYERS) geometryShift(q(`[data-layer="${layer}"]`)[0] ?? null, vars[layer])
-      for (const key of GLYPH_KEYS) {
-        const active = key === config.glyph
-        gsap.to(q(`[data-glyph="${key}"]`), {
-          autoAlpha: active ? 1 : 0,
-          y: active ? 0 : 24,
-          duration: duration(active ? 'slow' : 'fast'),
-          delay: active ? duration('fast') : 0,
-          ease: active ? EASE.enter : EASE.exit,
-          overwrite: 'auto',
-        })
+      for (const el of q('[data-plate]')) plateReveal(el, el.getAttribute('data-plate') === config.plate)
+      for (const el of q('[data-overlay]')) {
+        const active = el.getAttribute('data-overlay') === config.overlay
+        gsap.to(el, { autoAlpha: active ? 1 : 0, duration: duration(active ? 'fast' : 'instant'), ease: EASE.standard, overwrite: 'auto' })
+        if (active) drawLines(q(`[data-overlay="${config.overlay}"] [data-draw]`))
       }
       textEntrance(q('[data-art="word"], [data-art="caption"]'), { distance: 40 })
     },
@@ -74,15 +126,16 @@ export function Composition({ compositionKey, variant }: { compositionKey: Compo
     if (variant !== 'stage' || motionDisabled() || !window.matchMedia('(pointer: fine)').matches) return
     const p = parallax([
       { el: depth.back.current, depth: 8 },
-      { el: depth.mid.current, depth: 18 },
-      { el: depth.front.current, depth: 30 },
+      { el: depth.mid.current, depth: 16 },
+      { el: depth.front.current, depth: 26 },
     ])
     const onMove = (e: PointerEvent) => p.move(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5)
     window.addEventListener('pointermove', onMove, { passive: true })
     return () => window.removeEventListener('pointermove', onMove)
   }, [variant, depth.back, depth.mid, depth.front])
 
-  const style = (layer: LayerName) => initial[layer] as CSSProperties
+  const style = (layer: LayerName) => initial.vars[layer] as CSSProperties
+  const shown = (visible: boolean): CSSProperties => ({ opacity: visible ? 1 : 0, visibility: visible ? 'inherit' : 'hidden' })
 
   return (
     <div ref={scope} className={`dv-composition dv-composition--${variant}`} aria-hidden="true" data-composition={compositionKey}>
@@ -106,6 +159,11 @@ export function Composition({ compositionKey, variant }: { compositionKey: Compo
       </div>
       <div ref={depth.mid} className="dv-composition__depth">
         <div className="dv-composition__stage">
+          {[...plates].map((id) => (
+            <div key={id} className="dv-plate-slot" data-plate={id} style={shown(id === initial.plate)}>
+              <PlateArt id={id} priority={id === initial.plate} />
+            </div>
+          ))}
           <div className="dv-layer dv-layer--sphere" data-layer="sphere" style={style('sphere')}>
             <Svg box="-380 -380 760 760">
               <ArmillaryFrame />
@@ -129,28 +187,22 @@ export function Composition({ compositionKey, variant }: { compositionKey: Compo
             <Svg box="0 0 1000 1000">
               <g transform="translate(380 -230)">
                 <Arch />
-                <Pilgrim />
               </g>
             </Svg>
           </div>
-          {GLYPH_KEYS.map((key) => {
-            const Glyph = GLYPHS[key]
-            const visible = key === initialGlyph
-            return (
-              <div key={key} className="dv-layer dv-layer--full" data-glyph={key} style={{ opacity: visible ? 1 : 0, visibility: visible ? 'inherit' : 'hidden' }}>
-                <Svg box="0 0 1000 1000">
-                  <g transform="translate(0 -170)">
-                    <Glyph showImage={portraitLoaded} />
-                  </g>
-                </Svg>
-              </div>
-            )
-          })}
+          {OVERLAY_KEYS.filter((k) => overlays.has(k)).map((key) => (
+            <div key={key} className="dv-layer dv-layer--full" data-overlay={key} style={shown(key === initial.overlay)}>
+              <Svg box="0 0 1000 1000">
+                <Overlay name={key} />
+              </Svg>
+            </div>
+          ))}
         </div>
       </div>
       <p data-art="caption" className="dv-composition__caption dv-annotation">
         <span className="dv-composition__numeral">{config.numeral}</span>
-        {config.caption}
+        {config.domain && <span className="dv-composition__domain">{config.domain}</span>}
+        <span>{captionFor(config)}</span>
       </p>
     </div>
   )

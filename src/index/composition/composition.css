@@ -158,7 +158,7 @@
   color: var(--dv-accent-ink);
 }
 
-.dv-composition--header .art-margin,
+.dv-composition--header [data-layer='sphere'],
 .dv-composition--header .dv-composition__word,
 .dv-composition--header .dv-composition__caption {
   display: none;
@@ -171,10 +171,7 @@
 
 .art-hair,
 .art-line,
-.art-bold,
-.art-dimension line,
-.art-script,
-.art-faint-line {
+.art-bold {
   fill: none;
   stroke: var(--dv-art-line);
   stroke-linecap: round;
@@ -204,12 +201,6 @@
   opacity: 0.55;
 }
 
-.art-grid {
-  fill: none;
-  stroke: var(--dv-line-strong);
-  stroke-width: 0.8;
-}
-
 .art-rays path {
   opacity: 0.7;
 }
@@ -229,23 +220,6 @@
   stroke-width: 4;
 }
 
-.art-faint {
-  opacity: 0.4;
-}
-
-.art-faint-line {
-  stroke-width: 0.7;
-  opacity: 0.3;
-}
-
-.art-script {
-  stroke-width: 3.2;
-  opacity: 0.45;
-}
-
-.art-dimension line {
-  stroke-width: 1.2;
-}
 
 .art-labels text,
 .art-caption {
@@ -256,23 +230,123 @@
   fill: var(--dv-fg-subtle);
 }
 
-.art-equation {
-  font-family: var(--dv-font-serif);
-  font-style: italic;
-  fill: var(--dv-art-line);
-  opacity: 0.9;
+.dv-composition__domain {
+  color: var(--dv-fg);
+  padding-right: 0.9em;
+  border-right: 1px solid var(--dv-line-strong);
 }
 
-.art-initial {
-  font-family: var(--dv-font-serif);
-  font-weight: 600;
-  font-size: 150px;
-  fill: var(--dv-fg);
+.dv-composition--header .dv-composition__stage {
+  top: 0;
+  transform: translate(-50%, -8%);
 }
 
-.art-verse {
-  font-family: var(--dv-font-serif);
-  font-style: italic;
-  font-size: 30px;
-  fill: var(--dv-fg-muted);
+.dv-plate-slot {
+  position: absolute;
+  inset: 0;
+}
+
+.dv-plate {
+  position: absolute;
+  overflow: hidden;
+}
+
+.dv-plate__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.dv-plate__img[data-loaded] {
+  opacity: 1;
+}
+
+.dv-plate--color {
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+.dv-plate--ink .dv-plate__img {
+  visibility: hidden;
+}
+
+.dv-plate__ink {
+  position: absolute;
+  inset: 0;
+  background: var(--dv-art-line);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.dv-plate__ink[style] {
+  opacity: 0.92;
+}
+
+.dv-plate--paper {
+  box-shadow: 0 0 0 1px var(--dv-line-strong);
+}
+
+[data-plate-art='forge'] .dv-plate__img {
+  filter: brightness(0.9) saturate(0.95);
+}
+
+[data-plate-art='athens'] .dv-plate__img {
+  filter: brightness(0.78) contrast(1.06);
+}
+
+[data-plate-art='botticelli'] .dv-plate__img {
+  filter: brightness(0.74) contrast(1.08);
+}
+
+[data-plate-art='ribera'] {
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+[data-plate-art='zurbaran'] {
+  mask-image: none;
+}
+
+.art-eng,
+.art-eng-hair {
+  fill: none;
+  stroke: var(--dv-engineering);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-eng {
+  stroke-width: 1.6;
+}
+
+.art-eng-hair {
+  stroke-width: 0.9;
+  opacity: 0.75;
+}
+
+.art-eng-fill {
+  fill: color-mix(in srgb, var(--dv-engineering) 12%, transparent);
+}
+
+.art-eng-quiet {
+  opacity: 0.7;
+}
+
+.art-eng-label {
+  font-family: var(--dv-font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--dv-engineering);
+}
+
+.art-fill-paper {
+  fill: var(--dv-paper);
+}
+
+.art-fill-ink {
+  fill: var(--dv-ink);
 }

@@ -1,5 +1,6 @@
 import { Rss } from 'lucide-react'
-import { posts } from '../../content/posts.ts'
+import { domainsOf, posts } from '../../content/posts.ts'
+import { DOMAIN_INFO } from '../../content/domains.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 
@@ -31,6 +32,11 @@ export default function Writing() {
                 <time dateTime={post.date}>{post.date}</time>
                 <span aria-hidden="true">·</span>
                 {post.readingMinutes} min read
+                {domainsOf(post.slug).map((d) => (
+                  <span key={d} className="dv-codex__domain">
+                    {DOMAIN_INFO[d].name}
+                  </span>
+                ))}
               </p>
             </li>
           ))}

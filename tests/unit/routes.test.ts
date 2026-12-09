@@ -30,27 +30,33 @@ describe('routes', () => {
     ['/about/', { kind: 'section', section: 'about' }],
     ['//blog.html', { kind: 'section', section: 'writing' }],
     ['/posts/2026-07-27-ssa-construction', { kind: 'post', slug: '2026-07-27-ssa-construction' }],
-    ['/pilgrimage', { kind: 'pilgrimage', realm: null }],
-    ['/pilgrimage/paradiso', { kind: 'pilgrimage', realm: 'paradiso' }],
+    ['/studiolo', { kind: 'pilgrimage', domain: null }],
+    ['/studiolo/scientia', { kind: 'pilgrimage', domain: 'scientia' }],
+    ['/pilgrimage', { kind: 'pilgrimage', domain: null }],
+    ['/pilgrimage.html', { kind: 'pilgrimage', domain: null }],
+    ['/pilgrimage/inferno.html', { kind: 'pilgrimage', domain: 'philosophia' }],
+    ['/pilgrimage/purgatorio', { kind: 'pilgrimage', domain: 'mechanica' }],
+    ['/pilgrimage/paradiso.html', { kind: 'pilgrimage', domain: 'scientia' }],
   ] satisfies [string, Destination][])('resolves alias %s', (path, expected) => {
     expect(resolvePath(path, posts)).toEqual(expected)
   })
 
-  it.each(['/nope', '/posts/missing.html', '/pilgrimage/limbo.html', '/about/extra/deep', '/404.html'])('%s is not found', (path) => {
+  it.each(['/nope', '/posts/missing.html', '/pilgrimage/limbo.html', '/pilgrimage/toString', '/pilgrimage/__proto__', '/studiolo/inferno.html', '/pilgrimage/scientia.html', '/about/extra/deep', '/404.html'])('%s is not found', (path) => {
     expect(resolvePath(path, posts)).toEqual({ kind: 'not-found', pathname: path })
   })
 
   it('maps destinations to output files', () => {
     expect(outputFileFor({ kind: 'section', section: 'home' })).toBe('index.html')
     expect(outputFileFor({ kind: 'post', slug: 'x' })).toBe('posts/x.html')
-    expect(outputFileFor({ kind: 'pilgrimage', realm: 'inferno' })).toBe('pilgrimage/inferno.html')
+    expect(outputFileFor({ kind: 'pilgrimage', domain: 'mechanica' })).toBe('studiolo/mechanica.html')
+    expect(outputFileFor({ kind: 'pilgrimage', domain: null })).toBe('studiolo.html')
     expect(outputFileFor({ kind: 'not-found', pathname: '/x' })).toBe('404.html')
   })
 
   it('derives mode and theme from the destination only', () => {
     expect(modeOf({ kind: 'section', section: 'about' })).toBe('index')
-    expect(modeOf({ kind: 'pilgrimage', realm: null })).toBe('pilgrimage')
-    expect(themeOf({ kind: 'pilgrimage', realm: null })).toBe('index')
-    expect(themeOf({ kind: 'pilgrimage', realm: 'purgatorio' })).toBe('purgatorio')
+    expect(modeOf({ kind: 'pilgrimage', domain: null })).toBe('pilgrimage')
+    expect(themeOf({ kind: 'pilgrimage', domain: null })).toBe('index')
+    expect(themeOf({ kind: 'pilgrimage', domain: 'mechanica' })).toBe('mechanica')
   })
 })

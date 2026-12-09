@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { bodies, findPost } from '../../content/posts.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { ExternalLink } from '../components/ExternalLink.tsx'
+import { Avatar } from '../components/Chrome.tsx'
+import { identity } from '../../content/identity.ts'
 import NotFound from './NotFound.tsx'
 
 const bodyComponents = new Map<string, ComponentType>()
@@ -39,6 +41,10 @@ export default function Post({ slug }: { slug: string }) {
           <h1 id="post-title" className="dv-article__title dv-literary" data-reveal>
             {post.title}
           </h1>
+          <p className="dv-article__author" data-reveal>
+            <Avatar size="xs" />
+            <span>{identity.name}</span>
+          </p>
           {post.commit && (
             <p className="dv-article__commit dv-annotation" data-reveal>
               Last updated: <time dateTime={post.commit.date}>{post.commit.date}</time> ·{' '}

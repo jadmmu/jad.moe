@@ -4,7 +4,7 @@ import { interestsIntro } from '../content/interests.ts'
 import { reportsIntro } from '../content/reports.ts'
 import { aboutIntro } from '../content/about.ts'
 import { profile } from '../content/profile.ts'
-import { REALM_INFO } from '../pilgrimage/realms.ts'
+import { DOMAIN_INFO } from '../content/domains.ts'
 import type { Destination, Section } from './routes.ts'
 
 export const SITE_NAME = 'jad.moe'
@@ -35,8 +35,8 @@ export function pageMeta(dest: Destination): PageMeta {
       return post ? { title: post.title, description: post.title } : notFoundMeta
     }
     case 'pilgrimage': {
-      const name = dest.realm ? REALM_INFO[dest.realm].name : 'The Pilgrimage'
-      return { title: `${name} — jad.moe`, description: `${name}. Placeholder for the immersive experience.` }
+      const name = dest.domain ? DOMAIN_INFO[dest.domain].name : 'The Studiolo'
+      return { title: `${name} — jad.moe`, description: `${name}. Placeholder for the optional immersive experience.` }
     }
     case 'not-found':
       return notFoundMeta

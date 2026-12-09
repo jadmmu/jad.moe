@@ -1,4 +1,4 @@
-import { arcPath, ellipseTicks, icosahedronEdges, polar, radialSegments, voussoirs, type Segment } from './geometry.ts'
+import { ellipseTicks, polar, radialSegments, voussoirs, type Segment } from './geometry.ts'
 
 const WEIGHT_CLASS = ['art-hair', 'art-line', 'art-bold'] as const
 
@@ -32,19 +32,17 @@ export function ArtDefs() {
       <pattern id="dv-grid" width="24" height="24" patternUnits="userSpaceOnUse">
         <path d="M 24 0 L 0 0 0 24" className="art-grid" />
       </pattern>
-      <filter id="dv-duotone" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0" />
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.07 0.85 0.95" />
-          <feFuncG type="table" tableValues="0.08 0.35 0.93" />
-          <feFuncB type="table" tableValues="0.11 0.32 0.9" />
-        </feComponentTransfer>
-      </filter>
-      <clipPath id="dv-portrait-clip">
-        <polygon points="0,40 300,0 300,400 0,440" />
+      <clipPath id="dv-clip-skew" clipPathUnits="objectBoundingBox">
+        <polygon points="0.12,0 1,0 0.88,1 0,1" />
       </clipPath>
-      <clipPath id="dv-blueprint-clip">
-        <polygon points="0,30 380,0 380,330 0,360" />
+      <clipPath id="dv-clip-skew-reverse" clipPathUnits="objectBoundingBox">
+        <polygon points="0,0 0.9,0 1,1 0.1,1" />
+      </clipPath>
+      <clipPath id="dv-clip-lunette" clipPathUnits="objectBoundingBox">
+        <path d="M0,1 V0.34 A0.5,0.34 0 0 1 1,0.34 V1 Z" />
+      </clipPath>
+      <clipPath id="dv-clip-arch" clipPathUnits="objectBoundingBox">
+        <path d="M0.087,1 V0.337 A0.413,0.317 0 0 1 0.913,0.337 V1 Z" />
       </clipPath>
     </defs>
   )
@@ -169,131 +167,5 @@ export function Arch() {
       <line x1="-40" y1="996" x2="660" y2="996" className="art-line" />
       <path d="M 486 920 L 520 880 L 548 906 L 590 860" className="art-hair art-dash" />
     </>
-  )
-}
-
-const PILGRIM =
-  'M 14 0 C 25 0 32 8 32 19 C 32 25 30 29 28 32 L 31 37 L 27 39 C 28 43 26 47 23 49 C 31 56 37 68 39 84 C 41 102 45 126 52 150 L 2 150 C 4 126 2 100 0 80 C -2 63 -9 51 -18 45 C -11 40 -4 38 0 36 C -2 27 1 5 14 0 Z'
-
-export function Pilgrim() {
-  return (
-    <g transform="translate(322 836) scale(-1 1)">
-      <path d={PILGRIM} className="art-fill-bg art-line" />
-      <path d={PILGRIM} fill="url(#dv-hatch-dense)" opacity="0.55" />
-      <line x1="40" y1="96" x2="78" y2="44" className="art-line" />
-      <circle cx="80" cy="41" r="3" className="art-fill-accent" />
-    </g>
-  )
-}
-
-const ICOSAHEDRON = icosahedronEdges(118, 28, 18)
-
-export function GlyphAbout({ showImage }: { showImage: boolean }) {
-  return (
-    <g transform="translate(650 500)">
-      <rect width="300" height="440" fill="url(#dv-hatch)" clipPath="url(#dv-portrait-clip)" className="art-faint" />
-      {showImage && (
-        <image
-          href="/assets/images/jadpfp.jpg"
-          width="300"
-          height="440"
-          preserveAspectRatio="xMidYMid slice"
-          clipPath="url(#dv-portrait-clip)"
-          filter="url(#dv-duotone)"
-        />
-      )}
-      <polygon points="0,40 300,0 300,400 0,440" className="art-line" />
-      <line x1="-14" y1="46" x2="-14" y2="446" className="art-accent-stroke" />
-    </g>
-  )
-}
-
-export function GlyphProjects() {
-  return (
-    <g transform="translate(600 600)">
-      <rect width="380" height="360" fill="url(#dv-grid)" clipPath="url(#dv-blueprint-clip)" />
-      <polygon points="0,30 380,0 380,330 0,360" className="art-line" />
-      <g transform="translate(200 190)">
-        <Segments items={ICOSAHEDRON} />
-        <circle r="118" className="art-hair art-dash" />
-      </g>
-      <g className="art-dimension">
-        <line x1="82" y1="336" x2="318" y2="318" />
-        <line x1="82" y1="326" x2="82" y2="346" />
-        <line x1="318" y1="308" x2="318" y2="328" />
-      </g>
-      <text x="170" y="316" className="art-caption">
-        R = 118 · φ = 1.618
-      </text>
-    </g>
-  )
-}
-
-const EQUATIONS: readonly { x: number; y: number; size: number; text: string; margin?: boolean }[] = [
-  { x: 140, y: 380, size: 44, text: 'div u = 0', margin: true },
-  { x: 140, y: 440, size: 30, text: '‖u‖ = Σ 2ʲˢ ‖Δⱼ u‖', margin: true },
-  { x: 610, y: 820, size: 34, text: 'i∂ψ + Δψ + |ψ|²ψ = 0' },
-  { x: 650, y: 890, size: 26, text: 'd dom n  ⇔  d ∈ Dom(n)' },
-]
-
-export function GlyphResearch() {
-  return (
-    <g>
-      {EQUATIONS.map((eq) => (
-        <text key={eq.text} x={eq.x} y={eq.y} fontSize={eq.size} className={eq.margin ? 'art-equation art-margin' : 'art-equation'}>
-          {eq.text}
-        </text>
-      ))}
-      <g transform="translate(850 680)">
-        <circle r="70" className="art-hair" />
-        <g transform="translate(49 49)">
-          <circle r="38" className="art-hair" />
-          <circle cx="27" cy="-27" r="18" className="art-hair" />
-          <line x1="0" y1="0" x2="27" y2="-27" className="art-line" />
-        </g>
-        <line x1="0" y1="0" x2="49" y2="49" className="art-line" />
-        <circle cx="76" cy="22" r="3.5" className="art-fill-accent" />
-      </g>
-    </g>
-  )
-}
-
-const SCRIPT_LINES = Array.from({ length: 9 }, (_, i) => ({
-  y: 46 + i * 30,
-  strokes: Array.from({ length: 5 + ((i * 7) % 4) }, (_, j) => ({ x: j * 34 + ((i * 13 + j * 5) % 11), w: 16 + ((i * 3 + j * 11) % 18) })),
-}))
-
-const SCRIPT_RULES = SCRIPT_LINES.map((l) => `M0 ${l.y + 6}H200`).join('')
-const SCRIPT_STROKES = SCRIPT_LINES.flatMap((l) => l.strokes.map((st) => `M${st.x} ${l.y}h${st.w}`)).join('')
-
-export function GlyphWriting() {
-  return (
-    <g transform="translate(600 610)">
-      <rect width="168" height="168" className="art-fill-bg art-bold" />
-      <rect x="8" y="8" width="152" height="152" fill="url(#dv-hatch)" className="art-line" />
-      <text x="84" y="138" textAnchor="middle" className="art-initial">
-        N
-      </text>
-      {[0, 168].flatMap((x) => [0, 168].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="6" className="art-fill-accent" />))}
-      <g transform="translate(196 0)">
-        <path d={SCRIPT_RULES} className="art-faint-line" />
-        <path d={SCRIPT_STROKES} className="art-script" />
-      </g>
-      <text x="0" y="230" className="art-verse">
-        Incipit Comedia Dantis Alagherii
-      </text>
-      <path d="M 0 262 C 120 240 260 300 380 250" className="art-accent-stroke" />
-    </g>
-  )
-}
-
-export function GlyphContact() {
-  return (
-    <g transform="translate(780 800)">
-      <path d={arcPath(150, 20, 340)} className="art-bold" />
-      <path d={arcPath(118, 40, 320)} className="art-hair art-dash" />
-      <line x1={polar(150, 340)[0]} y1={polar(150, 340)[1]} x2="320" y2="-120" className="art-line" />
-      <circle cx={polar(150, 20)[0]} cy={polar(150, 20)[1]} r="6" className="art-fill-accent" />
-    </g>
   )
 }

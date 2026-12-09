@@ -123,3 +123,27 @@ export function settle(targets: Targets): void {
   gsap.killTweensOf(targets)
   gsap.set(targets, { clearProps: 'opacity,visibility,transform,clipPath' })
 }
+
+export function drawLines(paths: readonly Element[]): gsap.core.Timeline {
+  const tl = gsap.timeline()
+  paths.forEach((path, i) => {
+    const length = (path as SVGGeometryElement).getTotalLength?.() ?? 0
+    if (!length) return
+    tl.fromTo(
+      path,
+      { strokeDasharray: length, strokeDashoffset: length },
+      { strokeDashoffset: 0, duration: duration('slow'), ease: EASE.kinetic, clearProps: 'strokeDasharray,strokeDashoffset' },
+      i * 0.025,
+    )
+  })
+  return tl
+}
+
+export function plateReveal(plate: Element, active: boolean): gsap.core.Tween {
+  if (!active) return gsap.to(plate, { autoAlpha: 0, duration: duration('fast'), ease: EASE.exit, overwrite: 'auto' })
+  return gsap.fromTo(
+    plate,
+    { autoAlpha: 1, clipPath: 'inset(0% 100% 0% 0%)' },
+    { clipPath: 'inset(0% 0% 0% 0%)', duration: duration('slow'), ease: EASE.kinetic, overwrite: 'auto', clearProps: 'clipPath' },
+  )
+}

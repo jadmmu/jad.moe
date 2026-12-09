@@ -1,8 +1,9 @@
 import type { Destination, Section } from '../../app/routes.ts'
+import { ARTWORKS, artworkCredit } from '../../content/artworks.ts'
+import type { OverlayKey } from './engineering.tsx'
+import { PLATES, type PlateId } from './plates.ts'
 
-export type GlyphKey = 'about' | 'projects' | 'research' | 'writing' | 'contact'
-
-export type CompositionKey = 'home' | Exclude<Section, 'home'> | 'post' | 'not-found'
+export type CompositionKey = 'home' | 'home-atelier' | Exclude<Section, 'home'> | 'post' | 'not-found'
 
 export interface Placement {
   x: number
@@ -12,135 +13,78 @@ export interface Placement {
 }
 
 export interface CompositionConfig {
-  glyph: GlyphKey | null
+  plate: PlateId
+  overlay: OverlayKey | null
   numeral: string
   word: string
-  caption: string
-  sphere: Placement
+  domain: string | null
+  sphere: Placement & { opacity: number }
   ringTwist: number
-  rays: { opacity: number; rotation: number }
+  rays: { x: number; y: number; opacity: number; rotation: number }
   arch: { x: number; opacity: number }
   slab: number
 }
 
 const base: CompositionConfig = {
-  glyph: null,
+  plate: 'forge',
+  overlay: 'ruler',
   numeral: '00',
-  word: 'Divina',
-  caption: 'Fig. 0 — Sphaera mundi',
-  sphere: { x: 560, y: 440, rotation: 0, scale: 1 },
+  word: 'Ingenium',
+  domain: null,
+  sphere: { x: 860, y: 190, rotation: 0, scale: 0.34, opacity: 0.5 },
   ringTwist: 0,
-  rays: { opacity: 0.55, rotation: 0 },
-  arch: { x: 0, opacity: 1 },
+  rays: { x: 575, y: 243, opacity: 0.5, rotation: 0 },
+  arch: { x: 0, opacity: 0 },
   slab: 0,
 }
 
-const variant = (overrides: Partial<CompositionConfig> & { sphere?: Partial<Placement> }): CompositionConfig => ({
+type Overrides = Partial<Omit<CompositionConfig, 'sphere' | 'rays'>> & {
+  sphere?: Partial<CompositionConfig['sphere']>
+  rays?: Partial<CompositionConfig['rays']>
+}
+
+const variant = (o: Overrides): CompositionConfig => ({
   ...base,
-  ...overrides,
-  sphere: { ...base.sphere, ...overrides.sphere },
+  ...o,
+  sphere: { ...base.sphere, opacity: 0, ...o.sphere },
+  rays: { ...base.rays, opacity: 0, ...o.rays },
+})
+
+const RESEARCH = variant({
+  plate: 'water',
+  overlay: 'vortex',
+  numeral: '03',
+  word: 'Research',
+  domain: 'III · Scientia',
+  sphere: { x: 230, y: 250, rotation: 72, scale: 0.36, opacity: 0.85 },
+  ringTwist: 118,
+  slab: 6,
+})
+
+const WRITING = variant({
+  plate: 'athens',
+  overlay: 'perspective',
+  numeral: '04',
+  word: 'Writings',
+  domain: 'I · Philosophia',
+  slab: -14,
 })
 
 export const COMPOSITIONS: Record<CompositionKey, CompositionConfig> = {
   home: base,
-  about: variant({
-    glyph: 'about',
-    numeral: '01',
-    word: 'About',
-    caption: 'Fig. I — Auctor',
-    sphere: { x: 470, y: 380, rotation: -24, scale: 0.78 },
-    ringTwist: -38,
-    rays: { opacity: 0.3, rotation: -6 },
-    arch: { x: -90, opacity: 0.45 },
-    slab: 14,
-  }),
-  projects: variant({
-    glyph: 'projects',
-    numeral: '02',
-    word: 'Projects',
-    caption: 'Fig. II — Fabrica',
-    sphere: { x: 520, y: 420, rotation: 36, scale: 1.06 },
-    ringTwist: 62,
-    rays: { opacity: 0.4, rotation: 4 },
-    arch: { x: -40, opacity: 0.7 },
-    slab: -8,
-  }),
-  research: variant({
-    glyph: 'research',
-    numeral: '03',
-    word: 'Research',
-    caption: 'Fig. III — Ratio',
-    sphere: { x: 560, y: 430, rotation: 72, scale: 1.2 },
-    ringTwist: 118,
-    rays: { opacity: 0.75, rotation: 9 },
-    arch: { x: -160, opacity: 0.3 },
-    slab: 6,
-  }),
-  writing: variant({
-    glyph: 'writing',
-    numeral: '04',
-    word: 'Writings',
-    caption: 'Fig. IV — Litterae',
-    sphere: { x: 600, y: 360, rotation: -48, scale: 0.86 },
-    ringTwist: -84,
-    rays: { opacity: 0.45, rotation: -12 },
-    arch: { x: 30, opacity: 0.35 },
-    slab: -14,
-  }),
-  contact: variant({
-    glyph: 'contact',
-    numeral: '05',
-    word: 'Contact',
-    caption: 'Fig. V — Epistola',
-    sphere: { x: 660, y: 330, rotation: 90, scale: 0.62 },
-    ringTwist: 150,
-    rays: { opacity: 0.22, rotation: 15 },
-    arch: { x: -200, opacity: 0.2 },
-    slab: 22,
-  }),
-  interests: variant({
-    glyph: 'research',
-    numeral: '03·b',
-    word: 'Studia',
-    caption: 'Fig. III·b — Studia',
-    sphere: { x: 540, y: 410, rotation: 54, scale: 1.1 },
-    ringTwist: 96,
-    rays: { opacity: 0.6, rotation: 6 },
-    arch: { x: -120, opacity: 0.35 },
-    slab: 4,
-  }),
-  reports: variant({
-    glyph: 'projects',
-    numeral: '02·b',
-    word: 'Reports',
-    caption: 'Fig. II·b — Relatio',
-    sphere: { x: 520, y: 440, rotation: 18, scale: 0.96 },
-    ringTwist: 30,
-    rays: { opacity: 0.35, rotation: 2 },
-    arch: { x: -60, opacity: 0.6 },
-    slab: -4,
-  }),
-  post: variant({
-    glyph: 'writing',
-    numeral: '04',
-    word: 'Writings',
-    caption: 'Fig. IV — Litterae',
-    sphere: { x: 600, y: 360, rotation: -48, scale: 0.86 },
-    ringTwist: -84,
-    rays: { opacity: 0.4, rotation: -12 },
-    arch: { x: 30, opacity: 0.8 },
-    slab: -14,
-  }),
-  'not-found': variant({
-    numeral: '∅',
-    word: 'Lost',
-    caption: 'Fig. ∅ — Selva oscura',
-    sphere: { x: 560, y: 470, rotation: 180, scale: 0.9 },
-    ringTwist: 200,
-    rays: { opacity: 0.15, rotation: 30 },
-    arch: { x: 0, opacity: 1 },
-  }),
+  'home-atelier': variant({ plate: 'atlanticus-paper', overlay: 'assembly', slab: -6 }),
+  about: variant({ plate: 'ribera', overlay: 'compass', numeral: '01', word: 'About', domain: 'I · Philosophia', slab: 14 }),
+  projects: variant({ plate: 'birds', overlay: 'airfoil', numeral: '02', word: 'Projects', domain: 'II · Mechanica', slab: -8 }),
+  research: RESEARCH,
+  writing: WRITING,
+  contact: variant({ plate: 'zurbaran', overlay: 'ring', numeral: '05', word: 'Contact', arch: { x: 0, opacity: 1 }, slab: 22 }),
+  interests: { ...RESEARCH, numeral: '03·b', word: 'Studia', sphere: { ...RESEARCH.sphere, scale: 0.5, x: 260, y: 300 } },
+  reports: variant({ plate: 'atlanticus', overlay: 'assembly', numeral: '02·b', word: 'Reports', domain: 'II · Mechanica', slab: -4 }),
+  post: WRITING,
+  'not-found': variant({ plate: 'botticelli', overlay: null, numeral: '∅', word: 'Lost', slab: 10 }),
 }
+
+export const captionFor = (config: CompositionConfig) => artworkCredit(ARTWORKS[PLATES[config.plate].art])
 
 export function compositionKeyFor(dest: Destination): CompositionKey {
   switch (dest.kind) {
@@ -164,15 +108,23 @@ export type LayerVars = Record<string, number>
 const round = (n: number) => Math.round(n * 1000) / 1000
 
 export function layerVars(config: CompositionConfig): Record<LayerName, LayerVars> {
-  const dx = config.sphere.x - STAGE.cx
-  const dy = config.sphere.y - STAGE.cy
+  const sdx = config.sphere.x - STAGE.cx
+  const sdy = config.sphere.y - STAGE.cy
+  const rdx = config.rays.x - STAGE.cx
+  const rdy = config.rays.y - STAGE.cy
   return {
-    rays: { '--tx': round((dx / STAGE.raysBox) * 100), '--ty': round((dy / STAGE.raysBox) * 100), '--rot': config.rays.rotation, opacity: config.rays.opacity },
+    rays: {
+      '--tx': round((rdx / STAGE.raysBox) * 100),
+      '--ty': round((rdy / STAGE.raysBox) * 100),
+      '--rot': config.rays.rotation,
+      opacity: config.rays.opacity,
+    },
     sphere: {
-      '--tx': round((dx / STAGE.sphereBox) * 100),
-      '--ty': round((dy / STAGE.sphereBox) * 100),
+      '--tx': round((sdx / STAGE.sphereBox) * 100),
+      '--ty': round((sdy / STAGE.sphereBox) * 100),
       '--rot': config.sphere.rotation,
       '--s': config.sphere.scale,
+      opacity: config.sphere.opacity,
     },
     rings: { '--rot': config.ringTwist },
     arch: { '--tx': config.arch.x / 10, opacity: config.arch.opacity },

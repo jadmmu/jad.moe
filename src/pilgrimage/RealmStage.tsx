@@ -1,10 +1,10 @@
 import { Canvas } from '@react-three/fiber'
 import { AdaptiveDpr } from '@react-three/drei'
-import type { Realm } from '../app/routes.ts'
+import type { Domain } from '../app/routes.ts'
 
-export default function RealmStage({ realm }: { realm: Realm | null }) {
+export default function RealmStage({ domain }: { domain: Domain | null }) {
   return (
-    <div className="absolute inset-0 -z-10" aria-hidden="true" data-realm-stage={realm ?? 'threshold'}>
+    <div className="absolute inset-0 -z-10" aria-hidden="true" data-realm-stage={domain ?? 'threshold'}>
       <Canvas
         frameloop="demand"
         dpr={[1, 2]}

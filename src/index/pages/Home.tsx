@@ -1,27 +1,34 @@
+import { useSearchParams } from 'react-router'
 import { useUiStore } from '../../app/store.ts'
+import { useIsClient } from '../../app/useIsClient.ts'
+import { identity } from '../../content/identity.ts'
+import { homeQuotation } from '../../content/quotations.ts'
 import { profile } from '../../content/profile.ts'
 import { featuredProjects } from '../../content/projects.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { Composition } from '../composition/Composition.tsx'
 import { KineticMenu } from '../menu/KineticMenu.tsx'
-import { MotionControl, PilgrimageInvitation, Quotation, SecondaryNav, SocialLinks } from '../components/Chrome.tsx'
+import { Avatar, MotionControl, PilgrimageInvitation, Quotation, SecondaryNav, SocialLinks } from '../components/Chrome.tsx'
 import { CopyEmail } from '../components/CopyEmail.tsx'
 import { Inline } from '../components/Inline.tsx'
 import '../layout/home.css'
 
 export default function Home() {
   const preview = useUiStore((s) => s.previewSection)
+  const [params] = useSearchParams()
+  const isClient = useIsClient()
+  const base = isClient && params.get('direction') === 'atelier' ? 'home-atelier' : 'home'
 
   return (
     <>
       <section className="dv-home" aria-labelledby="hero-name">
         <div className="dv-home__art">
-          <Composition compositionKey={preview ?? 'home'} variant="stage" />
+          <Composition key={base} compositionKey={preview ?? base} variant="stage" />
         </div>
 
         <header className="dv-home__top">
           <p className="dv-annotation dv-home__mark" data-reveal>
-            <span className="dv-home__mark-title">Divina</span> · The Index
+            <span className="dv-home__mark-title">jad.moe</span> · The Index
           </p>
           <SecondaryNav className="dv-home__secondary" />
         </header>
@@ -31,21 +38,29 @@ export default function Home() {
         </div>
 
         <div className="dv-home__identity">
-          <p className="dv-annotation dv-home__kicker" data-reveal>
-            <span className="dv-home__kicker-rule" aria-hidden="true" />
-            Index of the works of
-          </p>
+          <div className="dv-home__signature" data-reveal>
+            <Avatar size="md" framed />
+            <p className="dv-annotation dv-home__kicker">
+              <span className="dv-home__kicker-rule" aria-hidden="true" />
+              Index of the works of
+            </p>
+          </div>
           <h1 id="hero-name" className="dv-home__name dv-display" data-reveal>
             <span className="dv-home__name-line">Jad</span>
             <span className="dv-home__name-line dv-home__name-line--offset">Assaf</span>
           </h1>
           <p className="dv-home__disciplines" data-reveal>
-            Mathematics <span aria-hidden="true">/</span> Physics <span aria-hidden="true">/</span> Engineering
+            {identity.disciplines.map((d, i) => (
+              <span key={d}>
+                {i > 0 && <span aria-hidden="true">/</span>}
+                {d}
+              </span>
+            ))}
           </p>
         </div>
 
         <footer className="dv-home__bottom">
-          <Quotation className="dv-home__quote" />
+          <Quotation quote={homeQuotation} className="dv-home__quote" />
           <div className="dv-home__contact">
             <p className="dv-home__email">
               <a href={`mailto:${profile.email}`} className="dv-link">

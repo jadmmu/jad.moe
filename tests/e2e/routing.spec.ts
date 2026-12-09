@@ -97,7 +97,7 @@ test('table of contents links jump to heading anchors', async ({ page }) => {
 })
 
 test.describe('direct deep links', () => {
-  for (const path of ['/about', '/projects', '/blog', '/posts/2026-07-27-ssa-construction', '/pilgrimage/inferno']) {
+  for (const path of ['/about', '/projects', '/blog', '/posts/2026-07-27-ssa-construction', '/studiolo/mechanica', '/pilgrimage/inferno']) {
     test(`extensionless ${path} hydrates`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))

@@ -175,10 +175,10 @@ test.describe('route transitions', () => {
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
-  test('homepage exposes the full menu, contact and Pilgrimage entry without hover', async ({ page }) => {
+  test('homepage exposes the full menu, contact and Studiolo entry without hover', async ({ page }) => {
     await page.goto('/')
     for (const label of ['About', 'Projects', 'Research', 'Writings', 'Contact']) await expect(menuLink(page, label)).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Enter the Pilgrimage' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Enter the Studiolo' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Résumé (PDF)' })).toBeVisible()
     await menuLink(page, 'Projects').tap()
     await expect(page).toHaveURL('/projects.html')

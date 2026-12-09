@@ -11,6 +11,7 @@ export const PROJECT_CATEGORIES: readonly { id: ProjectCategory; label: string }
 export const projects: readonly Project[] = [
   {
     id: 'mathematical-menagerie',
+    domains: ['scientia'],
     title: 'The Mathematical Menagerie',
     status: 'active',
     description:
@@ -23,6 +24,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'aquadesic',
+    domains: ['mechanica', 'scientia'],
     title: 'AQUADESIC',
     featured: true,
     description:
@@ -36,6 +38,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'phi',
+    domains: ['scientia', 'mechanica'],
     title: 'phi',
     featured: true,
     status: 'complete',
@@ -51,6 +54,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'haskompile',
+    domains: ['mechanica'],
     title: 'haskompile',
     featured: true,
     description:
@@ -64,6 +68,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'murasaki-cc',
+    domains: ['mechanica'],
     title: 'murasaki-cc',
     description:
       'Minimal C-to-C compiler implementation for studying lexical analysis, parsing, and code generation fundamentals. Hand-written lexer and recursive descent parser.',
@@ -74,6 +79,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'ioctl-kernel-driver',
+    domains: ['mechanica'],
     title: 'Windows IOCTL Kernel Driver',
     description:
       'Kernel-mode driver exploring user-kernel communication via IOCTL, Ring 0 memory management, thread synchronization primitives, and virtual-to-physical memory translation.',
@@ -85,6 +91,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: 'dots-figs',
+    domains: ['mechanica'],
     title: 'dots-figs',
     description:
       'Neovim configuration and Arch Linux dotfiles. Custom LSP setup, tree-sitter integration, and optimized development workflow.',

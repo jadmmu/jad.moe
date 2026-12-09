@@ -15,10 +15,18 @@ const REQUIRED = [
   'blog.html',
   'contact.html',
   '404.html',
+  'studiolo.html',
+  'studiolo/philosophia.html',
+  'studiolo/mechanica.html',
+  'studiolo/scientia.html',
   'pilgrimage.html',
   'pilgrimage/inferno.html',
   'pilgrimage/purgatorio.html',
   'pilgrimage/paradiso.html',
+  'art/forge-900.webp',
+  'identity/stirner-ink.webp',
+  'identity/voltaire-ink.webp',
+  'identity/apple-touch-icon.png',
   'rss.xml',
   'rss.xsl',
   'CNAME',
@@ -66,7 +74,7 @@ for (const file of htmlFiles(dist)) {
     const target = path.join(dist, ref!)
     check(existsSync(target) || existsSync(`${target}.html`), `${rel} references missing ${ref}`)
   }
-  if (!rel.startsWith('pilgrimage')) check(!/RealmStage|PilgrimageRoot/.test(html), `${rel} preloads immersive chunks`)
+  if (!rel.startsWith('pilgrimage') && !rel.startsWith('studiolo')) check(!/RealmStage|PilgrimageRoot/.test(html), `${rel} preloads immersive chunks`)
 }
 
 if (failures.length > 0) {

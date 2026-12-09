@@ -104,9 +104,15 @@
   color: var(--dv-fg-muted);
 }
 
-.dv-home__disciplines span {
+.dv-home__disciplines > span > span {
   color: var(--dv-accent-ink);
-  margin: 0 0.35em;
+  margin: 0 0.45em;
+}
+
+.dv-home__signature {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
 }
 
 .dv-home__menu {

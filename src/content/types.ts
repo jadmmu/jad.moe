@@ -1,3 +1,5 @@
+import type { Domain } from './domains.ts'
+
 export type ProjectCategory = 'compiler' | 'kernel' | 'systems' | 'graphics' | 'math'
 
 export type ProjectStatus = 'complete' | 'active'
@@ -20,6 +22,7 @@ export interface Project {
   documentationUrl?: string
   image?: ImageRef
   relatedPosts?: readonly string[]
+  domains: readonly Domain[]
   featured?: boolean
 }
 

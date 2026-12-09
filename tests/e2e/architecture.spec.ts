@@ -36,20 +36,20 @@ test('browsing the Index never downloads the immersive renderer', async ({ page 
   await expect(page.locator('canvas')).toHaveCount(0)
 })
 
-test('entering the Pilgrimage lazy-loads the renderer and returning keeps the Index usable', async ({ page }) => {
+test('entering the Studiolo lazy-loads the renderer and returning keeps the Index usable', async ({ page }) => {
   const requests = trackRequests(page)
   await page.goto('/')
   expect(await threeLoaded(page)).toBe(false)
-  await page.getByRole('link', { name: 'Pilgrimage' }).click()
-  await expect(page).toHaveURL('/pilgrimage.html')
-  await expect(page.getByRole('heading', { level: 1, name: 'The Pilgrimage' })).toBeVisible()
+  await page.getByRole('link', { name: 'Enter the Studiolo' }).click()
+  await expect(page).toHaveURL('/studiolo.html')
+  await expect(page.getByRole('heading', { level: 1, name: 'The Studiolo' })).toBeVisible()
   await expect.poll(() => requests.some((u) => /RealmStage-/.test(u))).toBe(true)
   await expect.poll(() => threeLoaded(page)).toBe(true)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'index')
 
   await page.getByRole('link', { name: 'Begin →' }).click()
-  await expect(page).toHaveURL('/pilgrimage/inferno.html')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'inferno')
+  await expect(page).toHaveURL('/studiolo/philosophia.html')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'philosophia')
 
   await page.getByRole('link', { name: '← Return to the Index' }).click()
   await expect(page).toHaveURL('/')
@@ -68,10 +68,10 @@ test.describe('without WebGL', () => {
     })
   })
 
-  test('the Pilgrimage still renders its content and never loads three.js', async ({ page }) => {
+  test('the Studiolo still renders its content and never loads three.js', async ({ page }) => {
     const requests = trackRequests(page)
-    await page.goto('/pilgrimage/paradiso.html')
-    await expect(page.getByRole('heading', { level: 1, name: 'Paradiso' })).toBeVisible()
+    await page.goto('/studiolo/scientia.html')
+    await expect(page.getByRole('heading', { level: 1, name: 'Scientia' })).toBeVisible()
     await page.waitForLoadState('networkidle')
     expect(requests.filter((u) => /RealmStage-/.test(u))).toEqual([])
     await expect(page.locator('canvas')).toHaveCount(0)
@@ -106,7 +106,7 @@ test.describe('keyboard and accessibility', () => {
   })
 
   test('each page has exactly one h1 and no skipped heading levels', async ({ page }) => {
-    for (const path of ['/', '/about.html', '/projects.html', '/research.html', '/blog.html', '/posts/2026-07-26-what-was-actually-hard.html', '/pilgrimage.html']) {
+    for (const path of ['/', '/about.html', '/projects.html', '/research.html', '/blog.html', '/posts/2026-07-26-what-was-actually-hard.html', '/studiolo.html']) {
       await page.goto(path)
       const levels = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) => Number(h.tagName[1])))
       expect(levels.filter((l) => l === 1), path).toHaveLength(1)
@@ -130,8 +130,8 @@ test.describe('keyboard and accessibility', () => {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('pilgrimage titles are not animated when the system prefers reduced motion', async ({ page }) => {
-    await page.goto('/pilgrimage/purgatorio.html')
+  test('studiolo titles are not animated when the system prefers reduced motion', async ({ page }) => {
+    await page.goto('/studiolo/mechanica.html')
     const title = page.locator('[data-realm-title]')
     await expect(title).toBeVisible()
     expect(await title.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')

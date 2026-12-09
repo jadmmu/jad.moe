@@ -1,8 +1,67 @@
 .dv-wordmark {
   display: inline-grid;
-  gap: 0.2rem;
+  grid-template-columns: auto auto;
+  align-items: end;
+  column-gap: 0.7rem;
+  row-gap: 0.2rem;
   text-decoration: none;
   color: var(--dv-fg);
+}
+
+.dv-wordmark__avatar {
+  grid-row: span 2;
+  color: var(--dv-fg);
+}
+
+.dv-wordmark--compact {
+  align-items: center;
+}
+
+.dv-wordmark--compact .dv-wordmark__avatar {
+  grid-row: auto;
+}
+
+.dv-avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  aspect-ratio: var(--avatar-aspect);
+}
+
+.dv-avatar--xs {
+  height: 2.1rem;
+}
+
+.dv-avatar--sm {
+  height: 3.4rem;
+}
+
+.dv-avatar--md {
+  height: 5.75rem;
+}
+
+.dv-avatar--lg {
+  height: 12rem;
+}
+
+.dv-avatar__lines {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: var(--avatar-src) center / contain no-repeat;
+}
+
+.dv-avatar--framed {
+  box-sizing: content-box;
+  padding: 0.45rem 0.6rem 0.55rem;
+  color: var(--dv-ink);
+  background: var(--dv-paper);
+  border-left: var(--dv-border-accent-width) solid var(--dv-accent);
+  clip-path: polygon(0 7%, 100% 0, 100% 93%, 0 100%);
+}
+
+.dv-avatar--framed .dv-avatar__lines {
+  inset: 0.45rem 0.6rem 0.55rem;
 }
 
 .dv-wordmark__name {
@@ -191,6 +250,17 @@
   content: '»';
   color: var(--dv-accent-ink);
   margin-left: 0.2em;
+}
+
+.dv-quote__gloss {
+  display: block;
+  margin-top: 0.2rem;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-size: var(--dv-text-sm);
+  color: var(--dv-fg-muted);
 }
 
 .dv-quote cite {

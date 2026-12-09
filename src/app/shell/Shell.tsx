@@ -58,7 +58,7 @@ export function Shell() {
       {dest.kind === 'pilgrimage' ? (
         <ErrorBoundary resetKey={resetKey}>
           <Suspense fallback={<p className="p-6">Loading…</p>}>
-            <PilgrimageRoot realm={dest.realm} />
+            <PilgrimageRoot domain={dest.domain} />
           </Suspense>
         </ErrorBoundary>
       ) : dest.kind === 'section' && dest.section === 'home' ? (

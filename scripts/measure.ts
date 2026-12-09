@@ -40,7 +40,7 @@ function chunk(prefix: string): Size {
   return file ? sizeOf(`_app/${file}`) : zero
 }
 
-for (const page of ['index.html', 'posts/2026-07-27-ssa-construction.html', 'pilgrimage/inferno.html']) {
+for (const page of ['index.html', 'posts/2026-07-27-ssa-construction.html', 'studiolo/mechanica.html']) {
   const r = pageResources(page)
   const total = [r.html, r.js, r.css, r.other].reduce(add, zero)
   console.log(`\n${page}`)

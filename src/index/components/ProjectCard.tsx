@@ -2,6 +2,7 @@ import { ArrowUpRight, FileText } from 'lucide-react'
 import type { Project } from '../../content/types.ts'
 import { findPost } from '../../content/posts.ts'
 import { PROJECT_CATEGORIES } from '../../content/projects.ts'
+import { domainLabel } from '../../content/domains.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { ExternalLink } from './ExternalLink.tsx'
 import { Inline } from './Inline.tsx'
@@ -67,6 +68,10 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         <div>
           <dt>Status</dt>
           <dd data-status={project.status ?? 'unstated'}>{project.status ? STATUS_LABEL[project.status] : '—'}</dd>
+        </div>
+        <div>
+          <dt>Domain</dt>
+          <dd>{project.domains.map(domainLabel).join(' · ')}</dd>
         </div>
         <div>
           <dt>Field</dt>

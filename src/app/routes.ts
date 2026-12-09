@@ -1,15 +1,22 @@
 export const SECTIONS = ['home', 'about', 'projects', 'research', 'interests', 'writing', 'reports', 'contact'] as const
 export type Section = (typeof SECTIONS)[number]
 
-export const REALMS = ['inferno', 'purgatorio', 'paradiso'] as const
-export type Realm = (typeof REALMS)[number]
+import { DOMAINS, type Domain } from '../content/domains.ts'
+
+export { DOMAINS, type Domain }
+
+const LEGACY_REALMS = new Map<string, Domain>([
+  ['inferno', 'philosophia'],
+  ['purgatorio', 'mechanica'],
+  ['paradiso', 'scientia'],
+])
 
 export type ExperienceMode = 'index' | 'pilgrimage'
 
 export type Destination =
   | { kind: 'section'; section: Section }
   | { kind: 'post'; slug: string }
-  | { kind: 'pilgrimage'; realm: Realm | null }
+  | { kind: 'pilgrimage'; domain: Domain | null }
   | { kind: 'not-found'; pathname: string }
 
 const SECTION_FILES: Record<Section, string> = {
@@ -25,7 +32,7 @@ const SECTION_FILES: Record<Section, string> = {
 
 const FILE_SECTIONS = new Map(Object.entries(SECTION_FILES).map(([s, f]) => [f, s as Section]))
 
-const isRealm = (value: string): value is Realm => (REALMS as readonly string[]).includes(value)
+const isDomain = (value: string): value is Domain => (DOMAINS as readonly string[]).includes(value)
 
 export function pathFor(dest: Destination): string {
   switch (dest.kind) {
@@ -34,7 +41,7 @@ export function pathFor(dest: Destination): string {
     case 'post':
       return `/posts/${dest.slug}.html`
     case 'pilgrimage':
-      return dest.realm ? `/pilgrimage/${dest.realm}.html` : '/pilgrimage.html'
+      return dest.domain ? `/studiolo/${dest.domain}.html` : '/studiolo.html'
     case 'not-found':
       return dest.pathname
   }
@@ -53,11 +60,13 @@ export function resolvePath(pathname: string, knownPosts: ReadonlySet<string>): 
   if (second === undefined) {
     const section = FILE_SECTIONS.get(first)
     if (section) return { kind: 'section', section }
-    if (first === 'pilgrimage') return { kind: 'pilgrimage', realm: null }
+    if (first === 'studiolo' || first === 'pilgrimage') return { kind: 'pilgrimage', domain: null }
     return { kind: 'not-found', pathname }
   }
   if (first === 'posts' && knownPosts.has(second)) return { kind: 'post', slug: second }
-  if (first === 'pilgrimage' && isRealm(second)) return { kind: 'pilgrimage', realm: second }
+  if (first === 'studiolo' && isDomain(second)) return { kind: 'pilgrimage', domain: second }
+  const legacy = first === 'pilgrimage' ? LEGACY_REALMS.get(second) : undefined
+  if (legacy) return { kind: 'pilgrimage', domain: legacy }
   return { kind: 'not-found', pathname }
 }
 
@@ -65,10 +74,10 @@ export function modeOf(dest: Destination): ExperienceMode {
   return dest.kind === 'pilgrimage' ? 'pilgrimage' : 'index'
 }
 
-export type ThemeId = 'index' | Realm
+export type ThemeId = 'index' | Domain
 
 export function themeOf(dest: Destination): ThemeId {
-  return dest.kind === 'pilgrimage' && dest.realm ? dest.realm : 'index'
+  return dest.kind === 'pilgrimage' && dest.domain ? dest.domain : 'index'
 }
 
 export function sameDestination(a: Destination, b: Destination): boolean {
@@ -79,10 +88,15 @@ export function staticDestinations(postSlugs: readonly string[]): Destination[] 
   return [
     ...SECTIONS.map((section): Destination => ({ kind: 'section', section })),
     ...postSlugs.map((slug): Destination => ({ kind: 'post', slug })),
-    { kind: 'pilgrimage', realm: null },
-    ...REALMS.map((realm): Destination => ({ kind: 'pilgrimage', realm })),
+    { kind: 'pilgrimage', domain: null },
+    ...DOMAINS.map((domain): Destination => ({ kind: 'pilgrimage', domain })),
   ]
 }
+
+export const LEGACY_ALIASES: readonly { path: string; dest: Destination }[] = [
+  { path: '/pilgrimage.html', dest: { kind: 'pilgrimage', domain: null } },
+  ...[...LEGACY_REALMS].map(([realm, domain]) => ({ path: `/pilgrimage/${realm}.html`, dest: { kind: 'pilgrimage', domain } as Destination })),
+]
 
 export function outputFileFor(dest: Destination): string {
   if (dest.kind === 'not-found') return '404.html'

@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 
 const base = process.argv[2] ?? 'http://localhost:4173'
-const out = path.resolve(process.argv[3] ?? 'docs/divina/screenshots/phase-1a')
+const out = path.resolve(process.argv[3] ?? 'docs/ingenium/screenshots')
 const only = process.argv[4]
 
 interface Shot {
@@ -26,27 +26,33 @@ const openMenu = async (page: Page) => {
 }
 
 const SHOTS: Shot[] = [
-  { name: '01-home-1440', path: '/', width: 1440, height: 900 },
+  { name: 'A-home-atelier-1440', path: '/?direction=atelier', width: 1440, height: 900 },
+  { name: 'B-home-observatory-1440', path: '/', width: 1440, height: 900 },
   { name: '01-home-1920', path: '/', width: 1920, height: 1080 },
+  { name: '01-home-1440', path: '/', width: 1440, height: 900 },
+  { name: '01-home-1280x720', path: '/', width: 1280, height: 720 },
   { name: '02-home-projects-1440', path: '/', width: 1440, height: 900, act: hover('Projects') },
   { name: '03-home-research-1440', path: '/', width: 1440, height: 900, act: hover('Research') },
-  { name: '03b-home-about-1440', path: '/', width: 1440, height: 900, act: hover('About') },
-  { name: '03c-home-writings-1440', path: '/', width: 1440, height: 900, act: hover('Writings') },
+  { name: '03b-home-writings-1440', path: '/', width: 1440, height: 900, act: hover('Writings') },
+  { name: '03c-home-about-1440', path: '/', width: 1440, height: 900, act: hover('About') },
   { name: '03d-home-contact-1440', path: '/', width: 1440, height: 900, act: hover('Contact') },
-  { name: '04-projects-1440', path: '/projects.html', width: 1440, height: 900 },
-  { name: '04b-projects-full-1440', path: '/projects.html', width: 1440, height: 900, fullPage: true },
-  { name: '05-research-1440', path: '/research.html', width: 1440, height: 900, fullPage: true },
-  { name: '05b-about-1440', path: '/about.html', width: 1440, height: 900, fullPage: true },
-  { name: '05c-writings-1440', path: '/blog.html', width: 1440, height: 900 },
-  { name: '05d-post-1440', path: '/posts/2026-07-27-ssa-construction.html', width: 1440, height: 900 },
-  { name: '05e-contact-1440', path: '/contact.html', width: 1440, height: 900 },
-  { name: '06-home-768', path: '/', width: 768, height: 1024 },
-  { name: '06b-projects-768', path: '/projects.html', width: 768, height: 1024 },
-  { name: '07-home-390', path: '/', width: 390, height: 844 },
-  { name: '07b-home-390-full', path: '/', width: 390, height: 844, fullPage: true },
-  { name: '08-mobile-menu-390', path: '/projects.html', width: 390, height: 844, act: openMenu },
-  { name: '08b-projects-390', path: '/projects.html', width: 390, height: 844 },
-  { name: '09-home-landscape-844', path: '/', width: 844, height: 390 },
+  { name: '04-about-1440', path: '/about.html', width: 1440, height: 900 },
+  { name: '05-projects-1440', path: '/projects.html', width: 1440, height: 900 },
+  { name: '06-research-1440', path: '/research.html', width: 1440, height: 900 },
+  { name: '07-article-1440', path: '/posts/2026-07-27-ssa-construction.html', width: 1440, height: 900 },
+  { name: '07b-writings-1440', path: '/blog.html', width: 1440, height: 900 },
+  { name: '07c-contact-1440', path: '/contact.html', width: 1440, height: 900 },
+  { name: '07d-reports-1440', path: '/reports.html', width: 1440, height: 900 },
+  { name: '07e-not-found-1440', path: '/nowhere', width: 1440, height: 900 },
+  { name: '08-home-768', path: '/', width: 768, height: 1024 },
+  { name: '08b-projects-768', path: '/projects.html', width: 768, height: 1024 },
+  { name: '09-home-390', path: '/', width: 390, height: 844 },
+  { name: '09b-home-390-full', path: '/', width: 390, height: 844, fullPage: true },
+  { name: '09c-mobile-menu-390', path: '/projects.html', width: 390, height: 844, act: openMenu },
+  { name: '10-avatar-stirner-1440', path: '/about.html', width: 1440, height: 900 },
+  { name: '10b-avatar-voltaire-1440', path: '/about.html?avatar=voltaire', width: 1440, height: 900 },
+  { name: '10c-avatar-voltaire-home-1440', path: '/?avatar=voltaire', width: 1440, height: 900 },
+  { name: '11-studiolo-1440', path: '/studiolo/mechanica.html', width: 1440, height: 900 },
 ]
 
 await mkdir(out, { recursive: true })

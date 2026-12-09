@@ -39,14 +39,27 @@ async function resolve(urlPath: string): Promise<string | null> {
   return null
 }
 
+const cache = new Map<string, { mtime: number; body: Buffer }>()
+
+async function load(file: string, gzip: boolean): Promise<Buffer> {
+  const key = `${gzip ? 'gz:' : ''}${file}`
+  const { mtimeMs } = await stat(file)
+  const hit = cache.get(key)
+  if (hit && hit.mtime === mtimeMs) return hit.body
+  const raw = await readFile(file)
+  const body = gzip ? gzipSync(raw) : raw
+  cache.set(key, { mtime: mtimeMs, body })
+  return body
+}
+
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url ?? '/', 'http://localhost')
   const file = await resolve(pathname)
   const status = file ? 200 : 404
   const target = file ?? path.join(root, '404.html')
   const type = TYPES[path.extname(target)] ?? 'application/octet-stream'
-  const body = await readFile(target)
   const gzip = /gzip/.test(req.headers['accept-encoding'] ?? '') && /text|javascript|xml|json|svg/.test(type)
+  const body = await load(target, gzip)
   res.writeHead(status, { 'content-type': type, ...(gzip && { 'content-encoding': 'gzip', vary: 'accept-encoding' }) })
-  res.end(gzip ? gzipSync(body) : body)
+  res.end(body)
 }).listen(port, () => console.log(`serving ${root} at http://localhost:${port} (GitHub Pages semantics)`))

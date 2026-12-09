@@ -16,6 +16,8 @@
   --color-slab: var(--dv-slab);
   --color-invitation: var(--dv-invitation);
   --color-line: var(--dv-line);
+  --color-engineering: var(--dv-engineering);
+  --color-paper: var(--dv-paper);
   --color-line-strong: var(--dv-line-strong);
   --color-border: var(--dv-border);
   --color-focus: var(--dv-focus);
