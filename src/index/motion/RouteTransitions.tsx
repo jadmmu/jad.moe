@@ -5,9 +5,9 @@ import { routeCommitted } from '../../app/navigation/routeSignal.ts'
 import { resolvePath } from '../../app/routes.ts'
 import { postSlugs } from '../../content/posts.ts'
 import { useUiStore } from '../../app/store.ts'
-import { contentEnter, contentExit, maskWipe, settle, textEntrance } from './primitives.ts'
+import { contentEnter, contentExit, extinguish, maskWipe, settle, textEntrance } from './primitives.ts'
 
-type Kind = 'frame' | 'content'
+type Kind = 'frame' | 'content' | 'threshold'
 
 const frameOf = (path: string) => {
   const dest = resolvePath(new URL(path, 'http://local').pathname, postSlugs)
@@ -15,7 +15,23 @@ const frameOf = (path: string) => {
   return dest.kind === 'section' && dest.section === 'home' ? 'home' : 'interior'
 }
 
-const kindOf = (from: string, to: string): Kind => (frameOf(from) === frameOf(to) && frameOf(to) === 'interior' ? 'content' : 'frame')
+const kindOf = (from: string, to: string): Kind => {
+  const [a, b] = [frameOf(from), frameOf(to)]
+  if ((a === 'pilgrimage') !== (b === 'pilgrimage')) return 'threshold'
+  return a === b && b === 'interior' ? 'content' : 'frame'
+}
+
+const COVER: Record<Kind, (curtain: Element) => gsap.core.Tween> = {
+  frame: (c) => maskWipe(c, 'cover'),
+  threshold: (c) => extinguish(c, 'cover'),
+  content: () => contentExit(ROUTE_CONTENT),
+}
+
+const REVEAL_WITH: Record<Kind, (curtain: Element) => gsap.core.Tween> = {
+  frame: (c) => maskWipe(c, 'reveal'),
+  threshold: (c) => extinguish(c, 'reveal'),
+  content: () => contentEnter(ROUTE_CONTENT),
+}
 
 const ROUTE_CONTENT = '[data-route-content]'
 const REVEAL = '[data-reveal]'
@@ -38,7 +54,7 @@ export function RouteTransitions() {
       running?.kill()
       const kind = kindOf(from, to)
       kinds.set(to, kind)
-      await run(kind === 'frame' ? maskWipe(curtain.current, 'cover') : contentExit(ROUTE_CONTENT), signal)
+      await run(COVER[kind](curtain.current), signal)
     })
 
     const offEnter = nav.onEnter(async ({ to, signal, reducedMotion }) => {
@@ -48,9 +64,8 @@ export function RouteTransitions() {
       await routeCommitted(to, signal)
       if (signal.aborted) return
       const tl = gsap.timeline()
-      if (kind === 'frame') tl.add(maskWipe(curtain.current, 'reveal'), 0)
-      else tl.add(contentEnter(ROUTE_CONTENT), 0)
-      tl.add(textEntrance(REVEAL), kind === 'frame' ? 0.08 : 0.04)
+      tl.add(REVEAL_WITH[kind](curtain.current), 0)
+      tl.add(textEntrance(REVEAL), kind === 'content' ? 0.04 : 0.08)
       await run(tl, signal)
     })
 

@@ -2,7 +2,7 @@ import { interests, interestsIntro } from '../../content/interests.ts'
 import { DOMAINS, DOMAIN_INFO } from '../../content/domains.ts'
 import { projects } from '../../content/projects.ts'
 import { domainsOf, posts } from '../../content/posts.ts'
-import { PageHeader } from '../components/PageHeader.tsx'
+import { ChapterHeader } from '../chapter/Chapter.tsx'
 
 const workIn = (d: (typeof DOMAINS)[number]) => ({
   projects: projects.filter((p) => p.domains.includes(d)).length,
@@ -13,40 +13,41 @@ const tally = (n: number, word: string) => (n === 0 ? `No ${word}s yet` : `${n} 
 
 export default function Interests() {
   return (
-    <>
-      <PageHeader title="Areas of Interest" kicker="Studia · Exploratory">
-        {interestsIntro}
-      </PageHeader>
-      <div className="dv-studia">
+    <div className="ch-appendix">
+      <ChapterHeader kicker="Research · Appendix" back={{ kind: 'section', section: 'research' }} title="Areas of Interest" lead={interestsIntro} />
+      <p className="ch-appendix__note" data-reveal>
+        Exploratory. These are directions of reading and practice, not completed research.
+      </p>
+      <ol className="ch-interests">
         {interests.map((interest, i) => (
-          <section key={interest.title} className="dv-studia__entry" data-reveal>
-            <p className="dv-studia__mark" aria-hidden="true">
+          <li key={interest.title} className="ch-interests__entry" data-reveal>
+            <p className="ch-interests__mark" aria-hidden="true">
               {String(i + 1).padStart(2, '0')}
             </p>
-            <h2 className="dv-studia__title dv-literary">{interest.title}</h2>
-            <p className="dv-studia__body">{interest.body}</p>
-          </section>
+            <h2 className="ch-interests__title">{interest.title}</h2>
+            <p className="ch-interests__body">{interest.body}</p>
+          </li>
         ))}
-      </div>
-      <section aria-labelledby="domains-heading" className="dv-domains">
-        <h2 id="domains-heading" className="dv-section-heading" data-reveal>
+      </ol>
+      <section aria-labelledby="domains-heading" className="ch-domains">
+        <h2 id="domains-heading" className="ch-section-title" data-reveal>
           Domains
         </h2>
-        <ol className="dv-domains__list">
+        <ol className="ch-domains__list">
           {DOMAINS.map((d) => {
             const info = DOMAIN_INFO[d]
             const work = workIn(d)
             return (
-              <li key={d} className="dv-domains__entry" data-reveal>
-                <p className="dv-domains__numeral" aria-hidden="true">
+              <li key={d} className="ch-domains__entry" data-reveal>
+                <p className="ch-domains__numeral" aria-hidden="true">
                   {info.numeral}
                 </p>
-                <h3 className="dv-domains__name dv-display">{info.name}</h3>
-                <p className="dv-domains__verb dv-literary">
-                  {info.verb} <span className="dv-domains__plain">{info.plain}</span>
+                <h3 className="ch-domains__name">{info.name}</h3>
+                <p className="ch-domains__verb">
+                  {info.verb} <span className="ch-domains__plain">{info.plain}</span>
                 </p>
-                <p className="dv-domains__subjects">{info.subjects.join(' · ')}</p>
-                <p className="dv-domains__tally dv-annotation">
+                <p className="ch-domains__subjects">{info.subjects.join(' · ')}</p>
+                <p className="ch-domains__tally">
                   {tally(work.projects, 'project')} · {tally(work.essays, 'essay')}
                 </p>
               </li>
@@ -54,6 +55,6 @@ export default function Interests() {
           })}
         </ol>
       </section>
-    </>
+    </div>
   )
 }

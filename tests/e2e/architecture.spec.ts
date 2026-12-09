@@ -139,7 +139,7 @@ test.describe('reduced motion', () => {
   })
 
   test('the motion preference control overrides the system setting and persists', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/about.html')
     await page.getByLabel('Motion').selectOption('full')
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'full')
     expect(await durationMs(page, '--dv-duration-base')).toBe(280)

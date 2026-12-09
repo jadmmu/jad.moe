@@ -41,7 +41,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.prose .katex-display').first()).toBeVisible()
     await expect(page.locator('.prose pre.shiki').first()).toBeVisible()
     expect(await page.locator('.prose').innerText()).not.toMatch(/\$\$/)
-    await expect(page.getByRole('navigation', { name: 'Table of Contents' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Contents' })).toBeVisible()
   })
 
   test('primary navigation is plain links', async ({ page }) => {

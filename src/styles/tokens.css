@@ -1,6 +1,7 @@
 :root {
   --dv-font-display: 'Big Shoulders Display Variable', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
   --dv-font-serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, 'Palatino Linotype', Georgia, serif;
+  --ch-font-text: 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif;
   --dv-font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
   --dv-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
@@ -20,7 +21,7 @@
   --dv-type-artifact: clamp(2rem, 3.6vw, 3.5rem);
   --dv-type-lead: clamp(1.3rem, 1.7vw, 1.75rem);
   --dv-type-quote: clamp(1.15rem, 1.5vw, 1.6rem);
-  --dv-type-annotation: 0.6875rem;
+  --dv-type-annotation: 0.75rem;
   --dv-tracking-annotation: 0.16em;
   --dv-tracking-display: 0.01em;
   --dv-leading-body: 1.65;
@@ -88,24 +89,43 @@
 
 :root,
 [data-theme='index'] {
-  --dv-bg: var(--dv-ink);
-  --dv-surface: #1c1b17;
-  --dv-surface-raised: #24221d;
-  --dv-fg: var(--dv-ivory);
-  --dv-fg-muted: #cbc1ac;
-  --dv-fg-subtle: var(--dv-slate);
-  --dv-accent: var(--dv-crimson);
-  --dv-accent-strong: #ef837c;
-  --dv-accent-ink: #f08a83;
-  --dv-on-accent: var(--dv-ink);
-  --dv-slab: #34191b;
-  --dv-invitation: var(--dv-brass-light);
-  --dv-line: #2e2b25;
-  --dv-line-strong: #4d4a42;
-  --dv-art-line: #dcd2be;
-  --dv-engineering: var(--dv-sci-line);
-  --dv-paper: var(--dv-ivory);
-  --dv-border: #2e2b25;
+  --ch-ground: #141214;
+  --ch-shadow: #1c1e21;
+  --ch-umber: #4b3728;
+  --ch-earth: #715843;
+  --ch-ochre: #af8f59;
+  --ch-lit: #dfc789;
+  --ch-bone: #e6d8cf;
+  --ch-dim: #b8a796;
+  --dv-bg: var(--ch-ground);
+  --dv-surface: #1a1719;
+  --dv-surface-raised: #221e1f;
+  --dv-fg: var(--ch-bone);
+  --dv-fg-muted: #c9b8a8;
+  --dv-fg-subtle: #a39280;
+  --dv-accent: var(--ch-ochre);
+  --dv-accent-strong: var(--ch-lit);
+  --dv-accent-ink: var(--ch-lit);
+  --dv-on-accent: var(--ch-ground);
+  --dv-slab: rgb(223 199 137 / 0.1);
+  --dv-invitation: var(--ch-lit);
+  --dv-line: rgb(230 216 207 / 0.11);
+  --dv-line-strong: rgb(230 216 207 / 0.24);
+  --dv-art-line: var(--ch-bone);
+  --dv-engineering: var(--ch-lit);
+  --dv-paper: var(--ch-bone);
+  --dv-border: rgb(230 216 207 / 0.16);
+  --dv-focus: var(--ch-lit);
+  --ch-type-name: clamp(3.4rem, 7.6vw, 8.4rem);
+  --ch-type-chapter: clamp(3rem, 6.2vw, 6.6rem);
+  --ch-type-title: clamp(2.4rem, 4.6vw, 4.4rem);
+  --ch-type-entry: clamp(1.6rem, 2.3vw, 2.2rem);
+  --ch-type-lead: clamp(1.3rem, 1.55vw, 1.6rem);
+  --ch-type-body: 1.125rem;
+  --ch-type-caption: 0.95rem;
+  --ch-type-meta: 0.75rem;
+  --ch-measure: 36rem;
+  --ch-gutter: clamp(1.25rem, 6vw, 6.5rem);
 }
 
 [data-theme='philosophia'] {

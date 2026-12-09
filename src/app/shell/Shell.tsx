@@ -14,6 +14,7 @@ import Writing from '../../index/pages/Writing.tsx'
 import Reports from '../../index/pages/Reports.tsx'
 import Contact from '../../index/pages/Contact.tsx'
 import Post from '../../index/pages/Post.tsx'
+import ProjectDetail from '../../index/pages/ProjectDetail.tsx'
 import NotFound from '../../index/pages/NotFound.tsx'
 
 const PilgrimageRoot = lazy(() => import('../../pilgrimage/PilgrimageRoot.tsx'))
@@ -37,6 +38,8 @@ function IndexPage({ dest }: { dest: Exclude<Destination, { kind: 'pilgrimage' }
     }
     case 'post':
       return <Post slug={dest.slug} />
+    case 'project':
+      return <ProjectDetail id={dest.id} />
     case 'not-found':
       return <NotFound />
   }

@@ -1,13 +1,12 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import type { Destination } from '../../app/routes.ts'
-import { useUiStore } from '../../app/store.ts'
-import { Composition } from '../composition/Composition.tsx'
-import { compositionKeyFor } from '../composition/compositions.ts'
+import { profile } from '../../content/profile.ts'
 import { KineticMenu } from '../menu/KineticMenu.tsx'
-import { MotionControl, PilgrimageInvitation, SecondaryNav, SocialLinks, Wordmark } from '../components/Chrome.tsx'
+import { sectionForMenu } from '../menu/items.ts'
+import { MotionControl, SecondaryNav, SocialLinks, StudioloLink, Wordmark } from '../components/Chrome.tsx'
 import './interior.css'
-import './pages.css'
+import '../chapter/chapters.css'
 
 function MobileMenu() {
   const details = useRef<HTMLDetailsElement>(null)
@@ -19,58 +18,50 @@ function MobileMenu() {
   return (
     <details
       ref={details}
-      className="dv-sheet"
+      className="ch-sheet"
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || !details.current?.open) return
         close()
         details.current.querySelector('summary')?.focus()
       }}
     >
-      <summary className="dv-sheet__toggle">
-        <span className="dv-sheet__bars" aria-hidden="true" />
-        Menu
-      </summary>
-      <div className="dv-sheet__panel">
+      <summary className="ch-sheet__toggle">Menu</summary>
+      <div className="ch-sheet__panel">
         <KineticMenu variant="sheet" onNavigate={close} />
-        <SecondaryNav className="dv-sheet__secondary" />
-        <PilgrimageInvitation size="compact" />
+        <SecondaryNav className="ch-sheet__secondary" />
+        <StudioloLink />
         <SocialLinks />
       </div>
     </details>
   )
 }
 
-export function InteriorFrame({ dest, children }: { dest: Destination; children: ReactNode }) {
-  const preview = useUiStore((s) => s.previewSection)
+const chapterOf = (dest: Destination) => (dest.kind === 'post' ? 'article' : (sectionForMenu(dest) ?? (dest.kind === 'section' ? dest.section : 'other')))
 
+export function InteriorFrame({ dest, children }: { dest: Destination; children: ReactNode }) {
   return (
-    <div className="dv-interior">
-      <header className="dv-topbar">
-        <Wordmark compact />
+    <div className="ch-interior" data-chapter={chapterOf(dest)}>
+      <header className="ch-masthead">
+        <Wordmark />
+        <div className="ch-masthead__nav">
+          <KineticMenu variant="masthead" />
+        </div>
+        <a href={profile.resume} className="ch-masthead__resume">
+          Résumé
+        </a>
         <MobileMenu />
       </header>
-      <aside className="dv-rail">
-        <Wordmark />
-        <KineticMenu variant="rail" />
-        <SecondaryNav className="dv-rail__secondary" />
-        <PilgrimageInvitation size="compact" />
-        <div className="dv-rail__foot">
-          <SocialLinks />
-          <MotionControl />
-        </div>
-      </aside>
-      <main id="main" tabIndex={-1} className="dv-interior__main">
-        <div className="dv-interior__art" data-intensity={dest.kind === 'post' ? 'low' : undefined}>
-          <Composition compositionKey={preview ?? compositionKeyFor(dest)} variant="header" />
-        </div>
-        <div className="dv-interior__content" data-route-content>
+      <main id="main" tabIndex={-1} className="ch-interior__main">
+        <div className="ch-interior__content" data-route-content>
           {children}
         </div>
-        <footer className="dv-interior__footer">
-          <SocialLinks />
-          <MotionControl />
-        </footer>
       </main>
+      <footer className="ch-colophon">
+        <SecondaryNav />
+        <SocialLinks />
+        <StudioloLink className="ch-colophon__studiolo" />
+        <MotionControl />
+      </footer>
     </div>
   )
 }

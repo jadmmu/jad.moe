@@ -1,32 +1,56 @@
-import { useEffect, useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useIsClient } from '../../app/useIsClient.ts'
+
+type CopyState = 'idle' | 'copied' | 'selected'
+
+const MESSAGES: Record<CopyState, string> = {
+  idle: '',
+  copied: 'Email address copied to clipboard',
+  selected: 'Clipboard unavailable. The address is selected; copy it with your keyboard.',
+}
+
+const LABELS: Record<CopyState, string> = { idle: 'Copy', copied: 'Copied', selected: 'Selected' }
 
 export function CopyEmail({ email }: { email: string }) {
   const isClient = useIsClient()
-  const [copied, setCopied] = useState(false)
+  const [state, setState] = useState<CopyState>('idle')
+  const source = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    if (!copied) return
-    const id = setTimeout(() => setCopied(false), 1400)
+    if (state === 'idle') return
+    const id = setTimeout(() => setState('idle'), 2400)
     return () => clearTimeout(id)
-  }, [copied])
+  }, [state])
 
-  if (!isClient || !navigator.clipboard) return null
+  if (!isClient) return null
+
+  const selectAddress = () => {
+    const el = source.current
+    const selection = window.getSelection()
+    if (!el || !selection) return
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    selection.removeAllRanges()
+    selection.addRange(range)
+    setState('selected')
+  }
+
+  const copy = () => {
+    if (!navigator.clipboard) return selectAddress()
+    navigator.clipboard.writeText(email).then(() => setState('copied'), selectAddress)
+  }
 
   return (
     <>
-      <button
-        type="button"
-        className="inline-flex items-center gap-1 rounded-sm border font-mono font-normal normal-case tracking-normal border-border px-2 py-0.5 text-xs text-fg-muted hover:text-fg"
-        onClick={() => navigator.clipboard.writeText(email).then(() => setCopied(true), () => setCopied(false))}
-      >
-        {copied ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
-        {copied ? 'Copied' : 'Copy'}
+      <button type="button" className="dv-copy" data-state={state} onClick={copy}>
+        {LABELS[state]}
         <span className="sr-only"> email address</span>
       </button>
+      <span ref={source} className="dv-copy__source" aria-hidden="true">
+        {email}
+      </span>
       <span role="status" className="sr-only">
-        {copied ? 'Email address copied to clipboard' : ''}
+        {MESSAGES[state]}
       </span>
     </>
   )

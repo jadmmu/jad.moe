@@ -2,8 +2,12 @@
 
 .prose {
   color: var(--dv-fg);
-  font-size: 1.0625rem;
-  line-height: 1.75;
+  font-family: var(--ch-font-text);
+  font-weight: 360;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  hanging-punctuation: first;
   overflow-wrap: break-word;
 }
 
@@ -14,16 +18,15 @@
 .prose h2,
 .prose h3 {
   font-family: var(--dv-font-serif);
-  font-weight: 650;
+  font-weight: 500;
   line-height: 1.15;
-  scroll-margin-top: 5rem;
+  color: var(--ch-bone);
+  scroll-margin-top: 2rem;
 }
 
 .prose h2 {
-  font-size: clamp(1.7rem, 2.4vw, 2.15rem);
-  margin-top: 2.6em;
-  padding-top: 0.6em;
-  border-top: 1px solid var(--dv-line);
+  font-size: clamp(1.75rem, 2.4vw, 2.2rem);
+  margin-top: 2.4em;
 }
 
 .prose h3 {
@@ -87,7 +90,7 @@
 }
 
 .prose blockquote {
-  border-left: 3px solid var(--dv-accent);
+  border-left: 1px solid var(--ch-ochre);
   padding-left: 1.1em;
   font-family: var(--dv-font-serif);
   font-style: italic;
@@ -98,10 +101,52 @@
 .prose pre {
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--dv-line);
-  border-left: 3px solid var(--dv-line-strong);
   overflow-x: auto;
   font-size: 0.86rem;
   line-height: 1.6;
+  font-variant-numeric: normal;
+  tab-size: 2;
+}
+
+.prose pre.shiki {
+  background-color: var(--dv-surface) !important;
+}
+
+.prose code {
+  font-variant-numeric: normal;
+}
+
+.prose pre:focus-visible {
+  outline-offset: 2px;
+}
+
+.prose sup a {
+  font-family: var(--dv-font-mono);
+  font-size: 0.75em;
+  text-decoration: none;
+  color: var(--ch-ochre);
+}
+
+.prose .footnotes {
+  margin-top: 3.5em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--dv-line-strong);
+  font-size: 0.95rem;
+  color: var(--dv-fg-muted);
+}
+
+.prose .footnotes h2 {
+  margin-top: 0;
+  font-family: var(--dv-font-mono);
+  font-weight: 400;
+  font-size: var(--ch-type-meta);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dv-fg-subtle);
+}
+
+.prose .data-footnote-backref {
+  text-decoration: none;
 }
 
 .prose table {
@@ -125,6 +170,10 @@
   text-transform: uppercase;
   color: var(--dv-fg-subtle);
   border-bottom-color: var(--dv-line-strong);
+}
+
+.prose td {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .prose .katex {

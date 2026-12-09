@@ -24,7 +24,7 @@ export function KineticMenu({
   label = 'Primary',
   onNavigate,
 }: {
-  variant: 'stage' | 'rail' | 'sheet'
+  variant: 'stage' | 'masthead' | 'sheet'
   items?: readonly MenuItem[]
   label?: string
   onNavigate?: () => void
@@ -69,13 +69,20 @@ export function KineticMenu({
     if (e.pointerType !== 'touch') setPreview(section)
   }
 
+  const onPointerDown = (section: MenuItem['section']) => (e: PointerEvent) => {
+    if (e.pointerType === 'touch') setPreview(section)
+  }
+
   return (
     <nav
       ref={scope}
       aria-label={label}
       className={`dv-menu dv-menu--${variant}`}
       onKeyDown={onKeyDown}
-      onPointerLeave={() => setPreview(null)}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== 'touch') setPreview(null)
+      }}
+      onPointerCancel={() => setPreview(null)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPreview(null)
       }}
@@ -90,6 +97,7 @@ export function KineticMenu({
                 className="dv-menu__link"
                 data-menu-link
                 onPointerEnter={onPointerEnter(item.section)}
+                onPointerDown={onPointerDown(item.section)}
                 onFocus={() => setPreview(item.section)}
                 onClick={() => onNavigate?.()}
               >
@@ -98,6 +106,11 @@ export function KineticMenu({
                   {item.numeral}
                 </span>
                 <span className="dv-menu__label">{item.label}</span>
+                {variant !== 'masthead' && (
+                  <span className="dv-menu__meta" aria-hidden="true">
+                    {item.meta}
+                  </span>
+                )}
               </DestinationLink>
             </li>
           )

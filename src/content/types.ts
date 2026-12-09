@@ -26,10 +26,13 @@ export interface Project {
   featured?: boolean
 }
 
+export type ResearchStage = 'complete' | 'in-progress'
+
 export interface ResearchEntry {
   id: string
   title: string
   body: string
+  stage?: ResearchStage
   projectId?: string
   documentUrl?: string
 }

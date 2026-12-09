@@ -92,6 +92,8 @@ export function compositionKeyFor(dest: Destination): CompositionKey {
       return dest.section
     case 'post':
       return 'post'
+    case 'project':
+      return 'projects'
     case 'not-found':
       return 'not-found'
     case 'pilgrimage':

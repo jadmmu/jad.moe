@@ -1,47 +1,63 @@
-import { aboutIntro, aboutSections } from '../../content/about.ts'
+import { aboutBackground, aboutCurrentWork, aboutFocus, aboutInterests, aboutOutside, aboutReading, aboutStudy } from '../../content/about.ts'
+import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
+import { ChapterHeader, ChapterPlateArt, Meta } from '../chapter/Chapter.tsx'
 import { Inline } from '../components/Inline.tsx'
-import { PageHeader } from '../components/PageHeader.tsx'
-
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
 
 export default function About() {
-  const [lead, ...rest] = aboutIntro
   return (
-    <>
-      <PageHeader title="About" kicker="Auctor">
-        {lead}
-      </PageHeader>
-      {rest.map((p) => (
-        <p key={p} className="dv-aside-note" data-reveal>
-          {p}
+    <div className="ch-about">
+      <ChapterPlateArt plate="about" sizes="(min-width: 64rem) 46vw, 100vw" className="ch-about__portrait" />
+      <div className="ch-about__text">
+        <ChapterHeader numeral="I" kicker="Chapter" title="About" lead={aboutFocus} />
+
+        <dl className="ch-about__standing" data-reveal>
+          <Meta label="Study">{aboutStudy}</Meta>
+          <Meta label="Current work">
+            <Inline text={aboutCurrentWork} />
+          </Meta>
+          <Meta label="Background">{aboutBackground}</Meta>
+        </dl>
+
+        <section className="ch-about__section" aria-labelledby="about-interests" data-reveal>
+          <h2 id="about-interests" className="ch-section-title">
+            Technical Interests
+          </h2>
+          <ul className="ch-about__interests">
+            {aboutInterests.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="ch-about__section" aria-labelledby="about-reading" data-reveal>
+          <h2 id="about-reading" className="ch-section-title">
+            Current Reading
+          </h2>
+          <ul className="ch-about__reading">
+            {aboutReading.map((r) => (
+              <li key={r.title}>
+                <cite>{r.title}</cite>
+                {r.author && <span className="ch-about__author">{r.author}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="ch-about__section" aria-labelledby="about-outside" data-reveal>
+          <h2 id="about-outside" className="ch-section-title">
+            Elsewhere
+          </h2>
+          <p className="ch-about__outside">{aboutOutside}</p>
+        </section>
+
+        <p className="ch-about__invitation" data-reveal>
+          If you&apos;re interested in my work or just want to get in touch, the{' '}
+          <DestinationLink to={{ kind: 'section', section: 'contact' }} className="ch-link">
+            Contact
+          </DestinationLink>{' '}
+          chapter lists every way to reach me.
         </p>
-      ))}
-      <div className="dv-chapters">
-        {aboutSections.map((section, i) => (
-          <section key={section.heading} className="dv-chapter" data-reveal aria-labelledby={`about-${i}`}>
-            <p className="dv-chapter__mark" aria-hidden="true">
-              {ROMAN[i]}
-            </p>
-            <h2 id={`about-${i}`} className="dv-chapter__heading dv-display">
-              {section.heading}
-            </h2>
-            <div className="dv-chapter__body">
-              {section.paragraphs?.map((p) => (
-                <p key={p}>
-                  <Inline text={p} />
-                </p>
-              ))}
-              {section.list && (
-                <ol className="dv-chapter__list">
-                  {section.list.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          </section>
-        ))}
       </div>
-    </>
+    </div>
   )
 }

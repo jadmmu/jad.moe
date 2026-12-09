@@ -68,7 +68,7 @@
   html {
     background: var(--dv-bg);
     color: var(--dv-fg);
-    font-family: var(--dv-font-sans);
+    font-family: var(--ch-font-text);
     line-height: var(--dv-leading-body);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
@@ -118,8 +118,7 @@
     font-size: 0.86em;
     padding: 0.08em 0.32em;
     border-radius: var(--dv-radius-sm);
-    background: var(--dv-surface-raised);
-    border: var(--dv-border-width) solid var(--dv-border);
+    background: rgb(230 216 207 / 0.07);
   }
 }
 

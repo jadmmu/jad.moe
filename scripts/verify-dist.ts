@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { projects } from '../src/content/projects.ts'
 
 const dist = path.resolve(process.argv[2] ?? 'dist')
 const failures: string[] = []
@@ -23,7 +24,9 @@ const REQUIRED = [
   'pilgrimage/inferno.html',
   'pilgrimage/purgatorio.html',
   'pilgrimage/paradiso.html',
-  'art/forge-900.webp',
+  'art/zurbaran-1200.webp',
+  'sitemap.xml',
+  'robots.txt',
   'identity/stirner-ink.webp',
   'identity/voltaire-ink.webp',
   'identity/apple-touch-icon.png',
@@ -44,12 +47,17 @@ const postSlugs = readdirSync('posts')
   .filter((f) => f.endsWith('.md'))
   .map((f) => f.slice(0, -3))
 
-for (const file of [...REQUIRED, ...postSlugs.map((s) => `posts/${s}.html`)]) {
+for (const file of [...REQUIRED, ...postSlugs.map((s) => `posts/${s}.html`), ...projects.map((p) => `projects/${p.id}.html`)]) {
   check(existsSync(path.join(dist, file)), `missing ${file}`)
 }
 
 check(readFileSync(path.join(dist, 'CNAME'), 'utf8').trim() === 'jad.moe', 'CNAME is not jad.moe')
 check(!existsSync(path.join(dist, '.vite')), 'build manifest leaked into output')
+
+const sitemap = readFileSync(path.join(dist, 'sitemap.xml'), 'utf8')
+for (const p of projects) check(sitemap.includes(`https://jad.moe/projects/${p.id}.html`), `sitemap.xml misses ${p.id}`)
+check(!sitemap.includes('404.html') && !sitemap.includes('/pilgrimage'), 'sitemap.xml lists a non-canonical URL')
+check(readFileSync(path.join(dist, 'robots.txt'), 'utf8').includes('Sitemap: https://jad.moe/sitemap.xml'), 'robots.txt has no sitemap')
 
 const rss = readFileSync(path.join(dist, 'rss.xml'), 'utf8')
 check(rss.startsWith('<?xml'), 'rss.xml has no XML declaration')

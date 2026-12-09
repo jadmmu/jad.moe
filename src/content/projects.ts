@@ -102,5 +102,7 @@ export const projects: readonly Project[] = [
 
 export const featuredProjects = projects.filter((p) => p.featured)
 
+export const findProject = (id: string) => projects.find((p) => p.id === id)
+
 export const isProjectCategory = (value: string | null): value is ProjectCategory =>
   PROJECT_CATEGORIES.some((c) => c.id === value)

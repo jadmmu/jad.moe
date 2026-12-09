@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const primary = (page: Page) => page.getByRole('navigation', { name: 'Primary' })
 const menuLink = (page: Page, label: string) => primary(page).getByRole('link', { name: label, exact: true })
-const composition = (page: Page) => page.locator('[data-composition]')
+const scene = (page: Page) => page.locator('[data-scene]')
 
 async function expectSettled(page: Page) {
   await expect(page.locator('.dv-curtain')).toBeHidden()
@@ -19,10 +19,14 @@ async function expectSettled(page: Page) {
 async function trackCurtain(page: Page) {
   await page.evaluate(() => {
     const curtain = document.querySelector('.dv-curtain')!
-    const w = window as unknown as { __curtainShown: boolean }
+    const w = window as unknown as { __curtainShown: boolean; __curtainCovered: boolean }
     w.__curtainShown = false
+    w.__curtainCovered = false
     new MutationObserver(() => {
-      if (getComputedStyle(curtain).visibility === 'visible') w.__curtainShown = true
+      const cs = getComputedStyle(curtain)
+      if (cs.visibility !== 'visible') return
+      w.__curtainShown = true
+      if (Math.abs(new DOMMatrix(cs.transform).m41) < 2) w.__curtainCovered = true
     }).observe(curtain, { attributes: true, attributeFilter: ['style'] })
   })
 }
@@ -55,27 +59,27 @@ test.describe('menu engine', () => {
     await expect(page).toHaveURL('/research.html')
   })
 
-  test('hover and focus select an item and drive the background composition', async ({ page }) => {
+  test('hover and focus select an item and drive the scene', async ({ page }) => {
     await page.goto('/')
-    await expect(composition(page)).toHaveAttribute('data-composition', 'home')
+    await expect(scene(page)).toHaveAttribute('data-scene', 'home')
     await menuLink(page, 'Projects').hover()
-    await expect(composition(page)).toHaveAttribute('data-composition', 'projects')
+    await expect(scene(page)).toHaveAttribute('data-scene', 'projects')
     await expect(page.locator('.dv-menu__item[data-indicated]')).toHaveText(/Projects/)
     await expect(page.locator('[data-readout]')).toContainText('artifacts')
     await menuLink(page, 'Research').focus()
-    await expect(composition(page)).toHaveAttribute('data-composition', 'research')
+    await expect(scene(page)).toHaveAttribute('data-scene', 'research')
     await page.mouse.move(5, 5)
     await page.locator('body').click({ position: { x: 5, y: 5 } })
-    await expect(composition(page)).toHaveAttribute('data-composition', 'home')
+    await expect(scene(page)).toHaveAttribute('data-scene', 'home')
     await expect(page.locator('.dv-menu__item[data-indicated]')).toHaveCount(0)
   })
 
-  test('the active route stays indicated in the rail', async ({ page }) => {
+  test('the active route stays indicated in the masthead', async ({ page }) => {
     await page.goto('/research.html')
-    await expect(page.locator('.dv-menu--rail .dv-menu__item[data-indicated]')).toHaveText(/Research/)
+    await expect(page.locator('.dv-menu--masthead .dv-menu__item[data-indicated]')).toHaveText(/Research/)
     await expect(menuLink(page, 'Research')).toHaveAttribute('aria-current', 'page')
     await page.goto('/posts/2026-07-27-ssa-construction.html')
-    await expect(page.locator('.dv-menu--rail .dv-menu__item[data-indicated]')).toHaveText(/Writings/)
+    await expect(page.locator('.dv-menu--masthead .dv-menu__item[data-indicated]')).toHaveText(/Writings/)
   })
 
   test('menu items are real links that work without JavaScript', async ({ browser }) => {
@@ -97,6 +101,7 @@ test.describe('route transitions', () => {
     await expect(page).toHaveURL('/about.html')
     await expectSettled(page)
     expect(await curtainWasShown(page)).toBe(true)
+    expect(await page.evaluate(() => (window as unknown as { __curtainCovered: boolean }).__curtainCovered)).toBe(true)
     await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible()
   })
 
@@ -106,7 +111,7 @@ test.describe('route transitions', () => {
     await expect(page).toHaveURL('/contact.html')
     await expect(page.getByRole('heading', { level: 1, name: 'Contact' })).toBeVisible()
     await expectSettled(page)
-    await expect(page.locator('.dv-menu--rail .dv-menu__item[data-indicated]')).toHaveText(/Contact/)
+    await expect(page.locator('.dv-menu--masthead .dv-menu__item[data-indicated]')).toHaveText(/Contact/)
   })
 
   test('back during a transition cancels it and the page stays consistent', async ({ page }) => {
@@ -166,7 +171,7 @@ test.describe('route transitions', () => {
     test('hover selection still works without motion', async ({ page }) => {
       await page.goto('/')
       await menuLink(page, 'Writings').hover()
-      await expect(composition(page)).toHaveAttribute('data-composition', 'writing')
+      await expect(scene(page)).toHaveAttribute('data-scene', 'writing')
       await expect(page.locator('.dv-menu__item[data-indicated]')).toHaveText(/Writings/)
     })
   })
@@ -207,8 +212,8 @@ test.describe('mobile', () => {
 })
 
 test.describe('no horizontal overflow', () => {
-  const PAGES = ['/', '/about.html', '/projects.html', '/research.html', '/interests.html', '/blog.html', '/contact.html', '/reports.html', '/posts/2026-07-26-what-was-actually-hard.html', '/does-not-exist']
-  for (const width of [390, 768, 1024, 1440]) {
+  const PAGES = ['/', '/about.html', '/projects.html', '/projects/mathematical-menagerie.html', '/studiolo.html', '/research.html', '/interests.html', '/blog.html', '/contact.html', '/reports.html', '/posts/2026-07-26-what-was-actually-hard.html', '/does-not-exist']
+  for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
     test(`at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       for (const path of PAGES) {
@@ -232,16 +237,16 @@ test('every Index page hydrates without console errors', async ({ page }) => {
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(`${page.url()}: ${m.text()}`))
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`))
-  for (const path of ['/', '/about.html', '/projects.html', '/projects.html?category=compiler', '/research.html', '/interests.html', '/blog.html', '/reports.html', '/contact.html', '/posts/2024-07-25-phi-verification-gap.html', '/nope']) {
+  for (const path of ['/', '/about.html', '/projects.html', '/projects.html?category=compiler', '/projects/phi.html', '/research.html', '/interests.html', '/blog.html', '/reports.html', '/contact.html', '/posts/2024-07-25-phi-verification-gap.html', '/nope']) {
     await page.goto(path)
     await page.waitForLoadState('networkidle')
   }
   expect(errors.filter((e) => !e.includes('404'))).toEqual([])
 })
 
-test('decorative composition is hidden from assistive technology', async ({ page }) => {
+test('decorative scene is hidden from assistive technology', async ({ page }) => {
   await page.goto('/')
-  await expect(composition(page)).toHaveAttribute('aria-hidden', 'true')
+  await expect(scene(page)).toHaveAttribute('aria-hidden', 'true')
   const svgInTree = await page.locator('svg:not([aria-hidden="true"] svg):not([aria-hidden="true"])').count()
   expect(svgInTree).toBe(0)
 })

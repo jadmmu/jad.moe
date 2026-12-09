@@ -65,7 +65,7 @@ export function maskWipe(curtain: Element, phase: 'cover' | 'reveal'): gsap.core
   if (phase === 'cover') {
     return gsap.fromTo(
       curtain,
-      { xPercent: -115, autoAlpha: 1 },
+      { x: 0, xPercent: -115, autoAlpha: 1 },
       { xPercent: 0, duration: duration('route-out'), ease: EASE.exit },
     )
   }
@@ -74,6 +74,18 @@ export function maskWipe(curtain: Element, phase: 'cover' | 'reveal'): gsap.core
     duration: duration('route-in'),
     ease: EASE.enter,
     onComplete: () => void gsap.set(curtain, { autoAlpha: 0, xPercent: -115 }),
+  })
+}
+
+export function extinguish(curtain: Element, phase: 'cover' | 'reveal'): gsap.core.Tween {
+  if (phase === 'cover') {
+    return gsap.fromTo(curtain, { x: 0, xPercent: 0, autoAlpha: 0 }, { autoAlpha: 1, duration: duration('slow'), ease: EASE.exit })
+  }
+  return gsap.to(curtain, {
+    autoAlpha: 0,
+    duration: duration('composition'),
+    ease: EASE.enter,
+    onComplete: () => void gsap.set(curtain, { xPercent: -115 }),
   })
 }
 

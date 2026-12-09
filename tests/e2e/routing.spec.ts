@@ -33,7 +33,7 @@ test('homepage loads with content and no console errors', async ({ page }) => {
   expect(response?.status()).toBe(200)
   await expect(page).toHaveTitle('Jad Assaf — jad.moe')
   await expect(page.getByRole('heading', { level: 1, name: 'Jad Assaf' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'AQUADESIC' })).toBeVisible()
+  await expect(page.locator('[data-credit]')).toContainText('Zurbarán')
   expect(errors).toEqual([])
 })
 
@@ -75,7 +75,7 @@ for (const [path, title] of POSTS) {
     expect(response?.status()).toBe(200)
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
     await expect(page.locator('.prose')).toBeVisible()
-    await expect(page.getByRole('link', { name: /^Commit [0-9a-f]{7}/ })).toHaveAttribute('href', /github\.com\/jadmmu\/jad\.moe\/commit\//)
+    await expect(page.getByRole('link', { name: /^Commit [0-9a-f]{7}/i })).toHaveAttribute('href', /github\.com\/jadmmu\/jad\.moe\/commit\//)
   })
 }
 
@@ -91,7 +91,7 @@ test('article navigation moves between posts without a reload', async ({ page })
 
 test('table of contents links jump to heading anchors', async ({ page }) => {
   await page.goto(POSTS[0][0])
-  await page.getByRole('navigation', { name: 'Table of Contents' }).getByRole('link', { name: 'What changed' }).click()
+  await page.getByRole('navigation', { name: 'Contents' }).getByRole('link', { name: 'What changed' }).click()
   await expect(page).toHaveURL(/#what-changed$/)
   await expect(page.locator('#what-changed')).toBeInViewport()
 })

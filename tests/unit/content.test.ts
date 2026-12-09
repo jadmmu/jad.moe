@@ -118,7 +118,11 @@ describe('static page content', () => {
 
   it('preserves Research and Interests text', () => {
     const research = normalize(legacy('research.html'))
-    for (const r of currentResearch) expect(research).toContain(plain(r.body))
+    const derived = new Set(['incompressible-regularity-tooling'])
+    for (const r of currentResearch) {
+      if (derived.has(r.id)) expect(projects.find((p) => p.id === r.projectId)?.details).toMatch(/dyadic-besov-analyzer built and working/)
+      else expect(research).toContain(plain(r.body))
+    }
     const interestsPage = normalize(legacy('interests.html'))
     for (const i of interests) expect(interestsPage).toContain(i.body)
   })

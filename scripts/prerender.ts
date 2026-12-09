@@ -47,7 +47,8 @@ function collectAssets(manifest: Manifest, keys: readonly string[]) {
   return { css: [...css], js: [...js] }
 }
 
-const CRITICAL_FONTS = [/^big-shoulders-display-latin-wght-normal-.+\.woff2$/]
+const CRITICAL_FONTS = [/^cormorant-garamond-latin-wght-normal-.+\.woff2$/]
+const SOCIAL_IMAGE = 'https://jad.moe/banners/abanner.jpg'
 
 function head(target: PrerenderTarget, manifest: Manifest, fonts: readonly string[]): string {
   const { css, js } = collectAssets(manifest, target.modules)
@@ -58,6 +59,12 @@ function head(target: PrerenderTarget, manifest: Manifest, fonts: readonly strin
     `<meta property="og:title" content="${escapeAttr(target.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(target.description)}" />`,
     target.canonical && `<meta property="og:url" content="${target.canonical}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="jad.moe" />`,
+    `<meta property="og:image" content="${SOCIAL_IMAGE}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     ...fonts.map((f) => `<link rel="preload" as="font" type="font/woff2" href="/${f}" crossorigin />`),
     ...css.map((f) => `<link rel="stylesheet" href="/${f}" />`),
     ...js.map((f) => `<link rel="modulepreload" href="/${f}" />`),
@@ -84,6 +91,12 @@ for (const target of server.targets()) {
   await writeFile(out, html)
   console.log(`prerendered ${target.url.padEnd(48)} -> ${target.file}`)
 }
+
+const canonicalUrls = [...new Set(server.targets().flatMap((t) => (t.canonical && t.file !== '404.html' ? [t.canonical] : [])))]
+const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...canonicalUrls.map((u) => `  <url><loc>${u}</loc></url>`), '</urlset>', '']
+await writeFile(path.join(dist, 'sitemap.xml'), sitemap.join('\n'))
+await writeFile(path.join(dist, 'robots.txt'), ['User-agent: *', 'Allow: /', '', 'Sitemap: https://jad.moe/sitemap.xml', ''].join('\n'))
+console.log(`sitemap.xml: ${canonicalUrls.length} URLs`)
 
 await rm(path.join(dist, '.vite'), { recursive: true, force: true })
 await rm(ssrDist, { recursive: true, force: true })

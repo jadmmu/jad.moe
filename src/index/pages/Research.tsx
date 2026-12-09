@@ -1,63 +1,86 @@
-import { FileText } from 'lucide-react'
-import { currentResearch, researchIntro } from '../../content/research.ts'
-import { projects } from '../../content/projects.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
-import { ExternalLink } from '../components/ExternalLink.tsx'
+import { projects } from '../../content/projects.ts'
+import { RESEARCH_STAGES, UNSTATED_STAGE, currentResearch, researchIntro } from '../../content/research.ts'
+import { reports } from '../../content/reports.ts'
+import { interests } from '../../content/interests.ts'
+import { ChapterHeader, ChapterPlateArt } from '../chapter/Chapter.tsx'
 import { Inline } from '../components/Inline.tsx'
-import { PageHeader } from '../components/PageHeader.tsx'
+import { ManuscriptFigure } from '../scene/Figures.tsx'
 
 export default function Research() {
   return (
-    <>
-      <PageHeader title="Research" kicker="Ratio · Current lines">
-        {researchIntro}
-      </PageHeader>
-      <section aria-labelledby="current-research" className="dv-treatise">
-        <h2 id="current-research" className="dv-section-heading" data-reveal>
-          Current Research
+    <div className="ch-research">
+      <ChapterPlateArt plate="research" sizes="(min-width: 64rem) 60vw, 100vw" className="ch-research__drawing" />
+      <ChapterHeader numeral="III" kicker="Chapter" title="Research" lead={researchIntro} className="ch-research__head" />
+
+      <section aria-labelledby="lines-heading" className="ch-inquiry">
+        <h2 id="lines-heading" className="ch-section-title" data-reveal>
+          Lines of inquiry
         </h2>
-        <ol className="dv-treatise__list">
+        <ol className="ch-inquiry__list">
           {currentResearch.map((entry, i) => {
             const project = projects.find((p) => p.id === entry.projectId)
+            const stage = entry.stage ? RESEARCH_STAGES[entry.stage] : UNSTATED_STAGE
             return (
-              <li key={entry.id} className="dv-treatise__entry" data-reveal>
-                <p className="dv-treatise__mark" aria-hidden="true">
+              <li key={entry.id} className="ch-inquiry__entry" data-reveal data-stage={entry.stage ?? 'unstated'}>
+                <p className="ch-inquiry__mark" aria-hidden="true">
                   § {i + 1}
                 </p>
-                <article aria-labelledby={`research-${entry.id}`} className="dv-treatise__body">
-                  <h3 id={`research-${entry.id}`} className="dv-treatise__title dv-literary">
+                <article aria-labelledby={`research-${entry.id}`} className="ch-inquiry__body">
+                  <p className="ch-inquiry__stage">
+                    <span className="ch-inquiry__stage-label">{stage.label}</span>
+                    <span className="ch-inquiry__stage-gloss">{stage.gloss}</span>
+                  </p>
+                  <h3 id={`research-${entry.id}`} className="ch-inquiry__title">
                     {entry.title}
                   </h3>
-                  <p className="dv-treatise__text">
+                  <p className="ch-inquiry__text">
                     <Inline text={entry.body} />
                   </p>
-                  <div className="dv-treatise__apparatus">
+                  <ul className="ch-inquiry__apparatus">
                     {project && (
-                      <p className="dv-annotation">
-                        Artifact ·{' '}
-                        <DestinationLink to={{ kind: 'section', section: 'projects' }} className="dv-link">
+                      <li>
+                        Artifact:{' '}
+                        <DestinationLink to={{ kind: 'project', id: project.id }} className="ch-link">
                           {project.title}
                         </DestinationLink>
-                      </p>
+                      </li>
                     )}
                     {entry.documentUrl && (
-                      <ExternalLink href={entry.documentUrl} className="dv-document">
-                        <FileText aria-hidden="true" size={16} />
-                        View Full Report (PDF)
-                      </ExternalLink>
+                      <li>
+                        <a href={entry.documentUrl} className="ch-link">
+                          Read the full report (PDF)
+                        </a>
+                      </li>
                     )}
-                  </div>
+                  </ul>
                 </article>
+                {entry.id === 'gpu-fluid-dynamics' && <ManuscriptFigure id="vortex" number="1" className="ch-inquiry__figure" />}
               </li>
             )
           })}
         </ol>
       </section>
-      <p className="dv-continue" data-reveal>
-        <DestinationLink to={{ kind: 'section', section: 'interests' }} className="dv-continue__link">
-          See Areas of Interest →
-        </DestinationLink>
-      </p>
-    </>
+
+      <section aria-labelledby="appendices-heading" className="ch-appendices" data-reveal>
+        <h2 id="appendices-heading" className="ch-section-title">
+          Appendices
+        </h2>
+        <ul className="ch-appendices__list">
+          <li>
+            <DestinationLink to={{ kind: 'section', section: 'reports' }} className="ch-appendices__link">
+              Technical Reports
+            </DestinationLink>
+            <span>{reports.length === 0 ? 'None published yet' : `${reports.length} published`}</span>
+          </li>
+          <li>
+            <DestinationLink to={{ kind: 'section', section: 'interests' }} className="ch-appendices__link">
+              Areas of Interest
+            </DestinationLink>
+            <span>{interests.length} exploratory directions, no artifacts claimed</span>
+          </li>
+        </ul>
+      </section>
+    </div>
   )
 }

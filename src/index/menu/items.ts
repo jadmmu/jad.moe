@@ -16,7 +16,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 export const PRIMARY_MENU: readonly MenuItem[] = [
   { section: 'about', label: 'About', numeral: '01', meta: 'B.S. Mathematics · YSU' },
   { section: 'projects', label: 'Projects', numeral: '02', meta: plural(projects.length, 'artifact') },
-  { section: 'research', label: 'Research', numeral: '03', meta: plural(currentResearch.length, 'active line') },
+  { section: 'research', label: 'Research', numeral: '03', meta: `${currentResearch.length} lines of inquiry` },
   { section: 'writing', label: 'Writings', numeral: '04', meta: plural(posts.length, 'essay') },
   { section: 'contact', label: 'Contact', numeral: '05', meta: plural(contactLinks.length, 'channel') },
 ]
@@ -36,6 +36,7 @@ export const SECONDARY_LINKS: readonly SecondaryLink[] = [
 
 export function sectionForMenu(dest: Destination): Section | null {
   if (dest.kind === 'post') return 'writing'
+  if (dest.kind === 'project') return 'projects'
   if (dest.kind !== 'section') return null
   return PRIMARY_MENU.some((m) => m.section === dest.section) ? dest.section : null
 }

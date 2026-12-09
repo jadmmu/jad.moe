@@ -11,6 +11,8 @@ import { COMPOSITIONS, captionFor } from '../../src/index/composition/compositio
 import { PLATES } from '../../src/index/composition/plates.ts'
 import { naca4 } from '../../src/index/composition/geometry.ts'
 import { LEGACY_ALIASES, pathFor, resolvePath } from '../../src/app/routes.ts'
+import { CHAPTER_PLATES, HOME_SCENE, creditOf } from '../../src/index/scene/specs.ts'
+import { currentResearch } from '../../src/content/research.ts'
 
 const pub = (url: string) => path.resolve(import.meta.dirname, '../../public', `.${url}`)
 
@@ -41,6 +43,40 @@ describe('artwork manifest', () => {
     const keys = ['home', 'about', 'projects', 'research', 'writing', 'contact'] as const
     const arts = keys.map((k) => PLATES[COMPOSITIONS[k].plate].art)
     expect(new Set(arts).size).toBe(keys.length)
+  })
+})
+
+describe('scene specs', () => {
+  const all = [...Object.values(HOME_SCENE), ...Object.values(CHAPTER_PLATES)]
+
+  it('points every spec at a real artwork with a credit', () => {
+    for (const spec of all) {
+      expect(ARTWORKS[spec.art], spec.id).toBeDefined()
+      expect(creditOf(spec)).toMatch(/ · .+ · /)
+    }
+  })
+
+  it('authors desktop and mobile parameters separately', () => {
+    for (const spec of all) {
+      expect(spec.focus, spec.id).toMatch(/^\d+% \d+%$/)
+      expect(spec.focusMobile, spec.id).toMatch(/^\d+% \d+%$/)
+      expect(spec.mask, spec.id).not.toBe('')
+      expect(spec.maskMobile, spec.id).not.toBe('')
+    }
+  })
+
+  it('uses unique spec ids', () => {
+    expect(new Set(all.map((s) => s.id)).size).toBe(all.length)
+  })
+
+  it('reveals drawings by drawing and paintings by light', () => {
+    for (const spec of all) expect(spec.reveal, spec.id).toBe(spec.variant === 'ink' ? 'draw' : 'light')
+  })
+})
+
+describe('research status', () => {
+  it('never marks work without a report as complete', () => {
+    for (const r of currentResearch) if (r.stage === 'complete') expect(r.documentUrl, r.id).toBeTruthy()
   })
 })
 

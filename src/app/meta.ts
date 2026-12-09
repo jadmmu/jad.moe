@@ -4,6 +4,7 @@ import { interestsIntro } from '../content/interests.ts'
 import { reportsIntro } from '../content/reports.ts'
 import { aboutIntro } from '../content/about.ts'
 import { profile } from '../content/profile.ts'
+import { findProject } from '../content/projects.ts'
 import { DOMAIN_INFO } from '../content/domains.ts'
 import type { Destination, Section } from './routes.ts'
 
@@ -26,13 +27,19 @@ const SECTION_META: Record<Section, PageMeta> = {
   contact: { title: 'Contact — Jad Assaf', description: 'How to reach Jad Assaf.' },
 }
 
+const plainText = (s: string) => s.replace(/[`*_]/g, '')
+
 export function pageMeta(dest: Destination): PageMeta {
   switch (dest.kind) {
     case 'section':
       return SECTION_META[dest.section]
     case 'post': {
       const post = findPost(dest.slug)
-      return post ? { title: post.title, description: post.title } : notFoundMeta
+      return post ? { title: `${post.title} — Jad Assaf`, description: post.title } : notFoundMeta
+    }
+    case 'project': {
+      const project = findProject(dest.id)
+      return project ? { title: `${project.title} — Projects — Jad Assaf`, description: plainText(project.summary ?? project.description) } : notFoundMeta
     }
     case 'pilgrimage': {
       const name = dest.domain ? DOMAIN_INFO[dest.domain].name : 'The Studiolo'

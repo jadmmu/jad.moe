@@ -2,6 +2,7 @@ export const SECTIONS = ['home', 'about', 'projects', 'research', 'interests', '
 export type Section = (typeof SECTIONS)[number]
 
 import { DOMAINS, type Domain } from '../content/domains.ts'
+import { projects } from '../content/projects.ts'
 
 export { DOMAINS, type Domain }
 
@@ -16,6 +17,7 @@ export type ExperienceMode = 'index' | 'pilgrimage'
 export type Destination =
   | { kind: 'section'; section: Section }
   | { kind: 'post'; slug: string }
+  | { kind: 'project'; id: string }
   | { kind: 'pilgrimage'; domain: Domain | null }
   | { kind: 'not-found'; pathname: string }
 
@@ -32,6 +34,8 @@ const SECTION_FILES: Record<Section, string> = {
 
 const FILE_SECTIONS = new Map(Object.entries(SECTION_FILES).map(([s, f]) => [f, s as Section]))
 
+const PROJECT_IDS: ReadonlySet<string> = new Set(projects.map((p) => p.id))
+
 const isDomain = (value: string): value is Domain => (DOMAINS as readonly string[]).includes(value)
 
 export function pathFor(dest: Destination): string {
@@ -40,6 +44,8 @@ export function pathFor(dest: Destination): string {
       return dest.section === 'home' ? '/' : `/${SECTION_FILES[dest.section]}.html`
     case 'post':
       return `/posts/${dest.slug}.html`
+    case 'project':
+      return `/projects/${dest.id}.html`
     case 'pilgrimage':
       return dest.domain ? `/studiolo/${dest.domain}.html` : '/studiolo.html'
     case 'not-found':
@@ -64,6 +70,7 @@ export function resolvePath(pathname: string, knownPosts: ReadonlySet<string>): 
     return { kind: 'not-found', pathname }
   }
   if (first === 'posts' && knownPosts.has(second)) return { kind: 'post', slug: second }
+  if (first === 'projects' && PROJECT_IDS.has(second)) return { kind: 'project', id: second }
   if (first === 'studiolo' && isDomain(second)) return { kind: 'pilgrimage', domain: second }
   const legacy = first === 'pilgrimage' ? LEGACY_REALMS.get(second) : undefined
   if (legacy) return { kind: 'pilgrimage', domain: legacy }
@@ -88,6 +95,7 @@ export function staticDestinations(postSlugs: readonly string[]): Destination[] 
   return [
     ...SECTIONS.map((section): Destination => ({ kind: 'section', section })),
     ...postSlugs.map((slug): Destination => ({ kind: 'post', slug })),
+    ...projects.map((p): Destination => ({ kind: 'project', id: p.id })),
     { kind: 'pilgrimage', domain: null },
     ...DOMAINS.map((domain): Destination => ({ kind: 'pilgrimage', domain })),
   ]

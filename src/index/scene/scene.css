@@ -1,0 +1,127 @@
+.ch-stage {
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ch-plate {
+  --edge: var(--mask-m);
+  --at: var(--focus-m);
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  mask-image: var(--edge);
+  mask-composite: intersect;
+  -webkit-mask-image: var(--edge);
+  -webkit-mask-composite: source-in;
+}
+
+.ch-plate .dv-plate__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--at);
+  transform: scale(var(--scale));
+  transform-origin: var(--at);
+  filter: var(--tone);
+  opacity: 0;
+  transition: opacity var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.ch-plate .dv-plate__img[data-loaded] {
+  opacity: 1;
+}
+
+.ch-plate--ink .dv-plate__img {
+  visibility: hidden;
+}
+
+.ch-plate .dv-plate__ink {
+  position: absolute;
+  inset: 0;
+  background: var(--ink, var(--ch-bone));
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: var(--at);
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: var(--at);
+  opacity: 0;
+  transition: opacity var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.ch-plate .dv-plate__ink[style] {
+  opacity: 0.86;
+}
+
+@media (min-width: 64rem) {
+  .ch-plate {
+    --edge: var(--mask);
+    --at: var(--focus);
+  }
+}
+
+.ch-stage__figure {
+  position: absolute;
+  z-index: 3;
+}
+
+.ch-figure {
+  margin: 0;
+  color: var(--ch-lit);
+}
+
+.ch-figure__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ch-line,
+.ch-hair {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ch-line {
+  stroke-width: 1.4;
+}
+
+.ch-hair {
+  stroke-width: 0.75;
+  opacity: 0.55;
+}
+
+.ch-wash {
+  fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.ch-dash {
+  stroke-dasharray: 2 5;
+}
+
+.ch-figure__caption {
+  margin-top: 0.6rem;
+  max-width: 34ch;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-size: var(--ch-type-caption);
+  line-height: 1.35;
+  color: var(--dv-fg-muted);
+}
+
+.ch-figure__number {
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--ch-ochre);
+}
+
+.ch-figure__status {
+  font-style: normal;
+  color: var(--dv-fg-subtle);
+}
