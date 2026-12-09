@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router'
 import { useUiStore } from '../../app/store.ts'
 import { useIsClient } from '../../app/useIsClient.ts'
@@ -11,13 +12,25 @@ import { KineticMenu } from '../menu/KineticMenu.tsx'
 import { Avatar, MotionControl, PilgrimageInvitation, Quotation, SecondaryNav, SocialLinks } from '../components/Chrome.tsx'
 import { CopyEmail } from '../components/CopyEmail.tsx'
 import { Inline } from '../components/Inline.tsx'
+import { isStudyId } from '../studies/config.ts'
 import '../layout/home.css'
+
+const StudyRoot = lazy(() => import('../studies/StudyRoot.tsx'))
 
 export default function Home() {
   const preview = useUiStore((s) => s.previewSection)
   const [params] = useSearchParams()
   const isClient = useIsClient()
   const base = isClient && params.get('direction') === 'atelier' ? 'home-atelier' : 'home'
+
+  const study = isClient ? params.get('study') : null
+  if (isStudyId(study)) {
+    return (
+      <Suspense fallback={null}>
+        <StudyRoot id={study} />
+      </Suspense>
+    )
+  }
 
   return (
     <>

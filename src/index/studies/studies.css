@@ -1,0 +1,69 @@
+.st-art {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.st-art .dv-plate__img {
+  object-fit: cover;
+}
+
+.st-art--ink .dv-plate__img {
+  visibility: hidden;
+}
+
+.st-art--ink .dv-plate__ink {
+  mask-size: cover;
+  -webkit-mask-size: cover;
+}
+
+.st-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.st-line,
+.st-hair {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.st-line {
+  stroke-width: 1.5;
+}
+
+.st-hair {
+  stroke-width: 0.8;
+  opacity: 0.6;
+}
+
+.st-fill {
+  fill: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.st-dash {
+  stroke-dasharray: 3 6;
+}
+
+.st-label {
+  font-family: var(--dv-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: currentColor;
+  opacity: 0.8;
+}
+
+@media (max-width: 63.99rem) {
+  section[class^='st-'] > header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding-block: 1rem;
+  }
+}

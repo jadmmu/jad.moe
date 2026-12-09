@@ -1,0 +1,250 @@
+.st-ob {
+  --dv-bg: #0a0a0b;
+  --dv-fg: #ede7da;
+  --dv-fg-muted: #b9b2a6;
+  --dv-fg-subtle: #8a847a;
+  --dv-accent: #b4232c;
+  --dv-accent-ink: #e0525a;
+  --dv-on-accent: #ede7da;
+  --dv-line: #242322;
+  --dv-line-strong: #3a3836;
+  --dv-art-line: #ede7da;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--dv-bg);
+  color: var(--dv-fg);
+}
+
+.st-ob__top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 4vw;
+}
+
+.st-ob__mark {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-type-annotation);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.st-ob__slit {
+  position: absolute;
+  top: 9vh;
+  bottom: 9vh;
+  left: 60vw;
+  width: 15vw;
+  z-index: 1;
+}
+
+.st-ob__detail {
+  position: absolute;
+  top: 9vh;
+  left: 77vw;
+  width: 9vw;
+  aspect-ratio: 1;
+  z-index: 1;
+}
+
+.st-ob__rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(60vw - 1.6rem);
+  width: 1px;
+  background: var(--dv-accent);
+  z-index: 2;
+}
+
+.st-ob__credit {
+  position: absolute;
+  left: calc(60vw - 3.4rem);
+  bottom: 9vh;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-type-annotation);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dv-fg-subtle);
+  z-index: 2;
+}
+
+.st-ob__name {
+  position: absolute;
+  left: 4vw;
+  top: 12vh;
+  z-index: 3;
+  margin: 0;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(6rem, 15.5vw, 17rem);
+  line-height: 0.78;
+  letter-spacing: -0.035em;
+  color: var(--dv-fg);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.st-ob__name span {
+  display: block;
+}
+
+.st-ob__name-2 {
+  padding-left: 0.62em;
+}
+
+.st-ob__menu {
+  position: absolute;
+  left: 4vw;
+  bottom: 9vh;
+  z-index: 4;
+}
+
+.st-ob .dv-menu__link {
+  --menu-size: clamp(1.9rem, 2.6vw, 2.7rem);
+}
+
+.st-ob .dv-menu__label {
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+
+.st-ob .dv-menu__item[data-indicated] .dv-menu__label {
+  color: var(--dv-fg);
+  transform: translateX(0.5em);
+}
+
+.st-ob .dv-menu__slab {
+  top: auto;
+  bottom: 0.04em;
+  height: 1px;
+  left: 2.6em;
+  right: -1.2em;
+  clip-path: none;
+}
+
+.st-ob .dv-menu__item[data-indicated] .dv-menu__numeral {
+  color: var(--dv-accent-ink);
+}
+
+.st-ob .dv-menu__readout {
+  border-top-color: var(--dv-line-strong);
+}
+
+.st-ob__aside {
+  position: absolute;
+  right: 4vw;
+  bottom: 9vh;
+  width: 19vw;
+  z-index: 4;
+  display: grid;
+  gap: 1.4rem;
+  justify-items: start;
+}
+
+.st-ob__diagram {
+  width: 100%;
+  min-height: 7rem;
+  color: var(--dv-fg);
+}
+
+.st-ob__disciplines {
+  display: grid;
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-type-annotation);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.st-ob__disciplines .st-sep {
+  display: none;
+}
+
+.st-ob__quote {
+  margin: 0;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--dv-fg-muted);
+}
+
+.st-ob__quote figcaption {
+  margin-top: 0.4rem;
+  font-family: var(--dv-font-mono);
+  font-style: normal;
+  font-size: var(--dv-type-annotation);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dv-fg-subtle);
+}
+
+.st-ob__contact {
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-text-xs);
+  color: var(--dv-fg-muted);
+  display: grid;
+  gap: 0.3rem;
+}
+
+.st-ob__contact a,
+.st-ob__studiolo {
+  color: var(--dv-fg);
+  text-decoration-color: var(--dv-accent);
+}
+
+.st-ob__studiolo {
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--dv-accent-ink);
+}
+
+@media (max-width: 63.99rem) {
+  .st-ob {
+    display: grid;
+    gap: 2rem;
+    padding: 6rem 1.25rem 3rem;
+  }
+
+  .st-ob__slit {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 46svh;
+  }
+
+  .st-ob__detail,
+  .st-ob__rule,
+  .st-ob__credit {
+    display: none;
+  }
+
+  .st-ob__name,
+  .st-ob__menu,
+  .st-ob__aside {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+
+  .st-ob__name {
+    margin-top: -18svh;
+    font-size: 24vw;
+  }
+}

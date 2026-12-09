@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ARTWORKS, artworkSrc, artworkSrcSet } from '../../content/artworks.ts'
+import { ArtworkImage } from './ArtworkImage.tsx'
 import { COMPOSITIONS, captionFor, layerVars, type CompositionKey, type LayerName } from './compositions.ts'
 import { Arch, ArmillaryFrame, ArmillaryRings, ArtDefs, Globe, Rays } from './art.tsx'
 import { AirfoilStudy, CompassAndAvatar, ExplodedAssembly, OpenRing, Perspective, Ruler, VortexStreet, type OverlayKey } from './engineering.tsx'
@@ -27,23 +27,6 @@ const pct = (n: number) => `${n / 10}%`
 
 function PlateArt({ id, priority }: { id: PlateId; priority: boolean }) {
   const plate = PLATES[id]
-  const art = ARTWORKS[plate.art]
-  const img = useRef<HTMLImageElement>(null)
-  const [mask, setMask] = useState<string | null>(null)
-  const ink = plate.variant === 'ink'
-
-  useEffect(() => {
-    const el = img.current
-    if (!el) return
-    const ready = () => {
-      el.dataset.loaded = ''
-      if (ink) setMask(el.currentSrc || el.src)
-    }
-    if (el.complete && el.naturalWidth) ready()
-    else el.addEventListener('load', ready, { once: true })
-    return () => el.removeEventListener('load', ready)
-  }, [ink])
-
   const box = plateBox(id)
   return (
     <div
@@ -51,17 +34,7 @@ function PlateArt({ id, priority }: { id: PlateId; priority: boolean }) {
       data-plate-art={plate.art}
       style={{ left: pct(box.x), top: pct(box.y), width: pct(box.w), height: pct(box.h), clipPath: `url(#dv-clip-${plate.clip})` }}
     >
-      <img
-        ref={img}
-        src={artworkSrc(art, plate.variant, art.widths[0]!)}
-        srcSet={artworkSrcSet(art, plate.variant)}
-        sizes={PLATE_SIZES}
-        alt=""
-        decoding="async"
-        fetchPriority={priority ? 'high' : 'low'}
-        className="dv-plate__img"
-      />
-      {ink && <div className="dv-plate__ink" style={mask ? { maskImage: `url("${mask}")`, WebkitMaskImage: `url("${mask}")` } : undefined} />}
+      <ArtworkImage art={plate.art} variant={plate.variant} sizes={PLATE_SIZES} priority={priority} />
     </div>
   )
 }
