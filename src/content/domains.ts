@@ -8,6 +8,7 @@ export interface DomainInfo {
   verb: string
   plain: string
   subjects: readonly string[]
+  environment: string
 }
 
 export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
@@ -17,6 +18,7 @@ export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
     name: 'Philosophia',
     verb: 'To question.',
     plain: 'Philosophy',
+    environment: 'A monumental classical study, lit like a Spanish Golden Age interior.',
     subjects: ['Ethics', 'Logic', 'Epistemology', 'Metaphysics', 'Political philosophy', 'Philosophy of science', 'Intellectual history'],
   },
   mechanica: {
@@ -25,6 +27,7 @@ export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
     name: 'Mechanica',
     verb: 'To create.',
     plain: 'Engineering',
+    environment: 'A Renaissance workshop that gradually admits contemporary aerospace instruments and flow visualisation.',
     subjects: [
       'Mechanical engineering',
       'Aerospace engineering',
@@ -40,6 +43,7 @@ export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
     name: 'Scientia',
     verb: 'To understand.',
     plain: 'Mathematics and physics',
+    environment: 'A celestial observatory joining astronomical instruments, geometry and computational representation.',
     subjects: ['Mathematics', 'Physics', 'Computational research', 'Formal verification', 'Numerical methods'],
   },
 }

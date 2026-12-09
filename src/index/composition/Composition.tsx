@@ -5,7 +5,7 @@ import { ARTWORKS, artworkSrc, artworkSrcSet } from '../../content/artworks.ts'
 import { COMPOSITIONS, captionFor, layerVars, type CompositionKey, type LayerName } from './compositions.ts'
 import { Arch, ArmillaryFrame, ArmillaryRings, ArtDefs, Globe, Rays } from './art.tsx'
 import { AirfoilStudy, CompassAndAvatar, ExplodedAssembly, OpenRing, Perspective, Ruler, VortexStreet, type OverlayKey } from './engineering.tsx'
-import { PLATES, plateBox, type PlateId } from './plates.ts'
+import { PLATES, PLATE_SIZES, plateBox, type PlateId } from './plates.ts'
 import { EASE, drawLines, duration, geometryShift, motionDisabled, parallax, plateReveal, textEntrance } from '../motion/primitives.ts'
 import { useAvatarId } from '../identity/useAvatar.ts'
 import './composition.css'
@@ -14,7 +14,6 @@ gsap.registerPlugin(useGSAP)
 
 const LAYERS: readonly LayerName[] = ['rays', 'sphere', 'rings', 'arch', 'slab']
 const OVERLAY_KEYS: readonly OverlayKey[] = ['ruler', 'compass', 'airfoil', 'vortex', 'perspective', 'ring', 'assembly']
-const SIZES = '(min-width: 64rem) 46vw, 90vw'
 
 function Svg({ box, children }: { box: string; children: ReactNode }) {
   return (
@@ -56,10 +55,10 @@ function PlateArt({ id, priority }: { id: PlateId; priority: boolean }) {
         ref={img}
         src={artworkSrc(art, plate.variant, art.widths[0]!)}
         srcSet={artworkSrcSet(art, plate.variant)}
-        sizes={SIZES}
+        sizes={PLATE_SIZES}
         alt=""
         decoding="async"
-        fetchPriority={priority ? 'auto' : 'low'}
+        fetchPriority={priority ? 'high' : 'low'}
         className="dv-plate__img"
       />
       {ink && <div className="dv-plate__ink" style={mask ? { maskImage: `url("${mask}")`, WebkitMaskImage: `url("${mask}")` } : undefined} />}

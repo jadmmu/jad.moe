@@ -7,6 +7,10 @@ import { selectReducedMotion, useUiStore } from '../app/store.ts'
 import { useIsClient } from '../app/useIsClient.ts'
 import { DOMAIN_INFO, adjacentDomains } from '../content/domains.ts'
 import { webglAvailable } from './webgl.ts'
+import { Composition } from '../index/composition/Composition.tsx'
+import type { CompositionKey } from '../index/composition/compositions.ts'
+
+const PREVIEW: Record<Domain, CompositionKey> = { philosophia: 'writing', mechanica: 'home', scientia: 'research' }
 
 gsap.registerPlugin(useGSAP)
 
@@ -40,6 +44,11 @@ export default function PilgrimageRoot({ domain }: { domain: Domain | null }) {
           <RealmStage domain={domain} />
         </Suspense>
       )}
+      {domain && (
+        <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[60%] opacity-70 lg:block" style={{ clipPath: 'polygon(22% 0, 100% 0, 100% 100%, 0 100%)' }}>
+          <Composition key={domain} compositionKey={PREVIEW[domain]} variant="header" />
+        </div>
+      )}
       <header className="flex flex-wrap items-center justify-between gap-4 p-6 text-sm">
         <DestinationLink to={{ kind: 'section', section: 'home' }}>← Return to the Index</DestinationLink>
         <nav aria-label="Domains">
@@ -60,7 +69,16 @@ export default function PilgrimageRoot({ domain }: { domain: Domain | null }) {
           {info ? info.name : 'The Studiolo'}
         </h1>
         {info && <p className="mt-2 font-serif text-2xl italic text-fg-muted">{info.verb}</p>}
-        <p className="mt-4 text-fg-muted">
+        {info && (
+          <>
+            <p className="mt-6 max-w-xl text-fg-muted">{info.subjects.join(' · ')}</p>
+            <p className="mt-6 max-w-xl border-l-2 border-accent pl-4 text-fg-muted">
+              <span className="block font-mono text-xs uppercase tracking-widest text-fg-subtle">Planned environment</span>
+              {info.environment}
+            </p>
+          </>
+        )}
+        <p className="mt-6 max-w-xl text-fg-muted">
           Placeholder. The immersive experience is not implemented yet. All content remains available in the Index.
         </p>
         <nav aria-label="Studiolo progression" className="mt-10 flex gap-6">

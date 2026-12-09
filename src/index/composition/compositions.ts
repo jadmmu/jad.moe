@@ -31,7 +31,7 @@ const base: CompositionConfig = {
   numeral: '00',
   word: 'Ingenium',
   domain: null,
-  sphere: { x: 860, y: 190, rotation: 0, scale: 0.34, opacity: 0.5 },
+  sphere: { x: 300, y: 170, rotation: 0, scale: 0.34, opacity: 0.55 },
   ringTwist: 0,
   rays: { x: 575, y: 243, opacity: 0.5, rotation: 0 },
   arch: { x: 0, opacity: 0 },

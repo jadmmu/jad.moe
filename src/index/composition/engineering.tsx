@@ -102,7 +102,7 @@ export function AirfoilStudy() {
         <path data-draw d={arcPath(330, 0, 6)} className="art-eng" />
       </g>
       <Label x={ox + 450} y={oy + 120} anchor="end">
-        NACA 2412 · α = 6° · chord and camber line
+        NACA 2412 · AoA = 6° · chord and camber line
       </Label>
       <Label x={ox + 450} y={oy + 138} anchor="end">
         Streamlines schematic · not computed

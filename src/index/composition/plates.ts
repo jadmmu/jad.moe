@@ -12,7 +12,6 @@ export interface Plate {
   y: number
   w: number
   clip: PlateClip
-  sizes: string
 }
 
 export interface PlateBox {
@@ -22,7 +21,7 @@ export interface PlateBox {
   h: number
 }
 
-const STAGE_SIZES = '(min-width: 64rem) 46vw, 90vw'
+export const PLATE_SIZES = '(min-width: 64rem) 46vw, 90vw'
 
 const plate = (id: PlateId, art: ArtworkId, variant: ArtworkVariant, x: number, y: number, w: number, clip: PlateClip): Plate => ({
   id,
@@ -32,7 +31,6 @@ const plate = (id: PlateId, art: ArtworkId, variant: ArtworkVariant, x: number, 
   y,
   w,
   clip,
-  sizes: STAGE_SIZES,
 })
 
 export const PLATES: Record<PlateId, Plate> = {
