@@ -5,7 +5,10 @@ import { bodies, posts } from '../../src/content/posts.ts'
 import { projects } from '../../src/content/projects.ts'
 import { currentResearch } from '../../src/content/research.ts'
 import { interests } from '../../src/content/interests.ts'
-import { aboutIntro, aboutSections } from '../../src/content/about.ts'
+import { aboutExperience, aboutInterests, aboutOutside, aboutReading, aboutStudy, academic } from '../../src/content/about.ts'
+import { reports } from '../../src/content/reports.ts'
+import { DOMAIN_INFO } from '../../src/content/domains.ts'
+import { PRIMARY_MENU } from '../../src/index/menu/items.ts'
 import { contactLinks, profile, socialLinks } from '../../src/content/profile.ts'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -75,10 +78,11 @@ describe('projects', () => {
     expect(projects.map((p) => p.title).sort()).toEqual(titles.sort())
   })
 
-  it('preserves description, details and summary text verbatim', () => {
+  it('preserves description, details and summary text verbatim, except the reworded Menagerie status', () => {
+    const reworded = new Set(['mathematical-menagerie'])
     for (const p of projects) {
       expect(legacyProjects).toContain(plain(p.description))
-      if (p.details) expect(legacyProjects).toContain(plain(p.details))
+      if (p.details && !reworded.has(p.id)) expect(legacyProjects).toContain(plain(p.details))
       if (p.summary) expect(legacyHome).toContain(plain(p.summary))
       for (const t of p.technologies) expect(legacyProjects).toContain(t)
     }
@@ -106,34 +110,63 @@ describe('projects', () => {
 })
 
 describe('static page content', () => {
-  it('preserves About text', () => {
+  it('keeps the technical background, reading list and personal note from the legacy About page', () => {
     const about = normalize(legacy('about.html'))
-    for (const p of aboutIntro) expect(about).toContain(p)
-    for (const s of aboutSections) {
-      expect(about).toContain(s.heading)
-      for (const p of s.paragraphs ?? []) expect(about).toContain(plain(p))
-      for (const item of s.list ?? []) expect(about).toContain(item)
-    }
+    for (const text of [aboutExperience, aboutOutside, ...aboutReading.map((r) => r.title)]) expect(about).toContain(text)
+    const legacyInterests = ['PDE analysis and classical analysis', 'Compiler architecture and optimization', 'Kernel programming and operating systems', 'Graphics programming and rendering techniques']
+    const current = aboutInterests.flatMap((g) => g.items)
+    for (const item of legacyInterests) expect(current).toContain(item)
   })
 
   it('preserves Research and Interests text', () => {
     const research = normalize(legacy('research.html'))
     const derived = new Set(['incompressible-regularity-tooling'])
     for (const r of currentResearch) {
-      if (derived.has(r.id)) expect(projects.find((p) => p.id === r.projectId)?.details).toMatch(/dyadic-besov-analyzer built and working/)
+      if (derived.has(r.id)) expect(projects.find((p) => p.id === r.projectId)?.details).toMatch(/dyadic-besov-analyzer is built and working/)
       else expect(research).toContain(plain(r.body))
     }
     const interestsPage = normalize(legacy('interests.html'))
     for (const i of interests) expect(interestsPage).toContain(i.body)
   })
 
-  it('preserves the homepage intro and contact details', () => {
+  it('preserves the homepage contact details', () => {
     const home = normalize(legacy('index.html'))
-    expect(home).toContain(profile.intro)
     for (const link of [...contactLinks, ...socialLinks]) {
       if (link.href?.startsWith('http')) expect(legacy('index.html')).toContain(link.href)
     }
     expect(home).toContain(profile.email)
+  })
+})
+
+describe('academic identity', () => {
+  const sources = [aboutStudy, profile.intro, ...PRIMARY_MENU.map((m) => m.meta)]
+
+  it('never claims a completed degree', () => {
+    for (const text of sources) expect(text).not.toMatch(/(B\.?S\.?|B\.?A\.?|bachelor|degree|graduated|minor)/i)
+  })
+
+  it('states undergraduate status and the intended dual major', () => {
+    expect(academic).toEqual({ institution: 'Youngstown State University', status: 'Undergraduate student', intendedMajor: 'Philosophy and Mechanical Engineering' })
+    expect(aboutStudy).toMatch(/working toward a dual major in Philosophy and Mechanical Engineering/)
+    expect(profile.intro).toContain(academic.institution)
+  })
+
+  it('organizes exploratory interests by the three disciplines', () => {
+    expect(DOMAIN_INFO.philosophia.subjects).toContain('Philosophy of science')
+    expect(DOMAIN_INFO.mechanica.subjects).toContain('Dynamic soaring')
+    expect(DOMAIN_INFO.scientia.subjects).toContain('Mathematical modeling')
+  })
+
+  it('uses no internal audit vocabulary in public copy', () => {
+    const copy = JSON.stringify([currentResearch, projects, interests, reports, DOMAIN_INFO])
+    for (const phrase of [/manifests only/i, /status not stated/i, /no artifacts claimed/i, /none published/i]) expect(copy).not.toMatch(phrase)
+  })
+})
+
+describe('reports', () => {
+  it('lists every report that research links to', () => {
+    for (const r of currentResearch) if (r.documentUrl) expect(reports.map((x) => x.url)).toContain(r.documentUrl)
+    for (const r of reports) expect(existsSync(path.join(root, 'public', r.url))).toBe(true)
   })
 })
 

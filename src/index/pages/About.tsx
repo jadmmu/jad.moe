@@ -1,4 +1,4 @@
-import { aboutBackground, aboutCurrentWork, aboutFocus, aboutInterests, aboutOutside, aboutReading, aboutStudy } from '../../content/about.ts'
+import { aboutBackground, aboutCurrentWork, aboutDirection, aboutFocus, aboutInterests, aboutOutside, aboutReading, aboutStudy } from '../../content/about.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { ChapterHeader, ChapterPlateArt, Meta } from '../chapter/Chapter.tsx'
 import { Inline } from '../components/Inline.tsx'
@@ -12,6 +12,7 @@ export default function About() {
 
         <dl className="ch-about__standing" data-reveal>
           <Meta label="Study">{aboutStudy}</Meta>
+          <Meta label="Direction">{aboutDirection}</Meta>
           <Meta label="Current work">
             <Inline text={aboutCurrentWork} />
           </Meta>
@@ -20,13 +21,22 @@ export default function About() {
 
         <section className="ch-about__section" aria-labelledby="about-interests" data-reveal>
           <h2 id="about-interests" className="ch-section-title">
-            Technical Interests
+            Interests
           </h2>
-          <ul className="ch-about__interests">
-            {aboutInterests.map((item) => (
-              <li key={item}>{item}</li>
+          <dl className="ch-about__groups">
+            {aboutInterests.map((group) => (
+              <div key={group.heading} className="ch-about__group">
+                <dt className="ch-about__group-name">{group.heading}</dt>
+                <dd className="ch-about__group-items">
+                  <ul className="ch-about__interests">
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </section>
 
         <section className="ch-about__section" aria-labelledby="about-reading" data-reveal>

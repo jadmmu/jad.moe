@@ -17,7 +17,7 @@ export const projects: readonly Project[] = [
     description:
       'Three tools aimed at the regularity problem for 3D incompressible flow: a Besov-space norm analyzer, a Kato-Ponce commutator engine, and a 3D NLS blow-up simulator.',
     details:
-      'Status: dyadic-besov-analyzer built and working. kato-ponce-engine and nls-3d-blowup-sim are manifests only.',
+      'Status: dyadic-besov-analyzer is built and working. kato-ponce-engine and nls-3d-blowup-sim are planned, with goals and objectives written down but no code yet.',
     categories: ['math'],
     technologies: ['Python', 'PDE Analysis', 'Functional Analysis'],
     relatedPosts: ['2026-07-29-mathematical-menagerie'],

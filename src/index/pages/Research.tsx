@@ -2,7 +2,6 @@ import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { projects } from '../../content/projects.ts'
 import { RESEARCH_STAGES, UNSTATED_STAGE, currentResearch, researchIntro } from '../../content/research.ts'
 import { reports } from '../../content/reports.ts'
-import { interests } from '../../content/interests.ts'
 import { ChapterHeader, ChapterPlateArt } from '../chapter/Chapter.tsx'
 import { Inline } from '../components/Inline.tsx'
 import { ManuscriptFigure } from '../scene/Figures.tsx'
@@ -71,13 +70,13 @@ export default function Research() {
             <DestinationLink to={{ kind: 'section', section: 'reports' }} className="ch-appendices__link">
               Technical Reports
             </DestinationLink>
-            <span>{reports.length === 0 ? 'None published yet' : `${reports.length} published`}</span>
+            <span>{reports.length === 1 ? 'One report, on the verified compiler' : `${reports.length} reports`}</span>
           </li>
           <li>
             <DestinationLink to={{ kind: 'section', section: 'interests' }} className="ch-appendices__link">
               Areas of Interest
             </DestinationLink>
-            <span>{interests.length} exploratory directions, no artifacts claimed</span>
+            <span>Philosophy, engineering, and natural science: what is being studied, and what has been built</span>
           </li>
         </ul>
       </section>

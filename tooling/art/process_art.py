@@ -5,6 +5,8 @@ from PIL import Image, ImageFilter
 Image.MAX_IMAGE_PIXELS = 200_000_000
 
 src, out, idout = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+only = set(sys.argv[4].split(',')) if len(sys.argv) > 4 else None
+wanted = lambda name: only is None or name in only
 out.mkdir(parents=True, exist_ok=True)
 idout.mkdir(parents=True, exist_ok=True)
 
@@ -14,6 +16,8 @@ PAINTINGS = {
     'zurbaran': ('zurbaran.jpg', (0.0, 0.0, 1.0, 0.9), (700, 1200)),
     'athens': ('athens.jpg', (0.07, 0.03, 0.93, 0.79), (900, 1600)),
     'botticelli': ('botticelli.jpg', (0.0, 0.0, 1.0, 1.0), (900, 1600)),
+    'rembrandt': ('rembrandt.jpg', (0.0, 0.0, 1.0, 1.0), (900, 1600)),
+    'jerome': ('jerome.jpg', (0.0, 0.0, 1.0, 1.0), (900, 1600)),
 }
 DRAWINGS = {
     'water': ('water.jpg', (0.055, 0.085, 0.945, 0.915), (900, 1600), 0.88),
@@ -43,6 +47,8 @@ def report(path):
     print(f'{path.name:32} {path.stat().st_size / 1024:7.1f} KB')
 
 for name, (file, box, widths) in PAINTINGS.items():
+    if not wanted(name):
+        continue
     im = crop(Image.open(src / file).convert('RGB'), box)
     for w in widths:
         p = out / f'{name}-{w}.webp'
@@ -50,6 +56,8 @@ for name, (file, box, widths) in PAINTINGS.items():
         report(p)
 
 for name, (file, box, widths, thresh) in DRAWINGS.items():
+    if not wanted(name):
+        continue
     im = crop(Image.open(src / file).convert('RGB'), box)
     for w in widths:
         s = sized(im, w)
@@ -61,6 +69,8 @@ for name, (file, box, widths, thresh) in DRAWINGS.items():
         report(p)
 
 for name in ('stirner', 'voltaire'):
+    if not wanted(name):
+        continue
     im = Image.open(src.parent / 'avatars-in' / f'{name}.png').convert('L')
     big = im.resize((im.width * 2, im.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 80, 2))
     p = idout / f'{name}-ink.webp'

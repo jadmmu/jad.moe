@@ -1,14 +1,14 @@
 import type { ResearchEntry, ResearchStage } from './types.ts'
 
 export const researchIntro =
-  'Research in computational physics, compiler verification, and high-performance systems programming.'
+  'Work with a written result or running code behind it: a verified compiler, analysis tooling for incompressible flow, and a GPU fluid solver. Directions without finished work yet are collected under Areas of Interest.'
 
 export const RESEARCH_STAGES: Record<ResearchStage, { label: string; gloss: string }> = {
   complete: { label: 'Complete', gloss: 'Finished, with a written report.' },
-  'in-progress': { label: 'In progress', gloss: 'Partly built; the remainder is specified but not implemented.' },
+  'in-progress': { label: 'In progress', gloss: 'Partly built; the rest is planned but not yet written.' },
 }
 
-export const UNSTATED_STAGE = { label: 'Status not stated', gloss: 'Implemented software; no completion status or report published here.' }
+export const UNSTATED_STAGE = { label: 'Working software', gloss: 'The solver runs; no written report accompanies it.' }
 
 export const currentResearch: readonly ResearchEntry[] = [
   {
@@ -24,7 +24,7 @@ export const currentResearch: readonly ResearchEntry[] = [
     title: 'Tooling for the 3D Regularity Problem',
     stage: 'in-progress',
     projectId: 'mathematical-menagerie',
-    body: 'The *Mathematical Menagerie*: a Besov-space norm analyzer, a Kato-Ponce commutator engine, and a 3D NLS blow-up simulator, aimed at the regularity problem for 3D incompressible flow. dyadic-besov-analyzer is built and working; kato-ponce-engine and nls-3d-blowup-sim are manifests only.',
+    body: 'The *Mathematical Menagerie*: a Besov-space norm analyzer, a Kato-Ponce commutator engine, and a 3D NLS blow-up simulator, aimed at the regularity problem for 3D incompressible flow. The Besov-space analyzer (dyadic-besov-analyzer) is built and working; the commutator engine and the blow-up simulator are planned, with their goals written down but no code yet.',
   },
   {
     id: 'gpu-fluid-dynamics',

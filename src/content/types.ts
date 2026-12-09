@@ -40,6 +40,7 @@ export interface ResearchEntry {
 export interface Interest {
   title: string
   body: string
+  projectIds: readonly string[]
 }
 
 export type ContactKind = 'github' | 'discord' | 'email' | 'x' | 'linkedin' | 'resume'

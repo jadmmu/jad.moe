@@ -18,6 +18,7 @@ const varsOf = (s: SceneSpec) =>
     '--mask': s.mask,
     '--mask-m': s.maskMobile,
     '--ink': s.ink,
+    '--origin': s.origin,
   }) as CSSProperties
 
 function PlateArt({ spec, sizes, priority, hidden }: { spec: SceneSpec; sizes: string; priority: boolean; hidden?: boolean }) {

@@ -10,6 +10,7 @@
   inset: 0;
   margin: 0;
   overflow: hidden;
+  transform-origin: var(--origin, 50% 50%);
   mask-image: var(--edge);
   mask-composite: intersect;
   -webkit-mask-image: var(--edge);

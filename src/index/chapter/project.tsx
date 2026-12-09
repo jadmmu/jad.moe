@@ -4,7 +4,9 @@ import { ExternalLink } from '../components/ExternalLink.tsx'
 
 export const projectNumber = (p: Project) => `A-${String(projects.indexOf(p) + 1).padStart(2, '0')}`
 
-export const statusLabel = (p: Project) => (p.status === 'complete' ? 'Complete' : p.status === 'active' ? 'In progress' : 'Not stated')
+const STATUS_LABELS = { complete: 'Complete', active: 'In progress' } as const
+
+export const statusLabel = (p: Project) => (p.status ? STATUS_LABELS[p.status] : null)
 
 export const disciplineOf = (p: Project) => p.categories.map((c) => PROJECT_CATEGORIES.find((x) => x.id === c)?.label ?? c).join(', ')
 

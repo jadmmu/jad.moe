@@ -2,6 +2,8 @@ import { domainsOf, posts } from '../../content/posts.ts'
 import { DOMAIN_INFO } from '../../content/domains.ts'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import { ChapterHeader, ChapterPlateArt } from '../chapter/Chapter.tsx'
+import { WRITING_CANDIDATES } from '../scene/specs.ts'
+import { useWritingArt } from '../scene/useWritingArt.ts'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -19,9 +21,10 @@ const byYear = posts.reduce<[string, (typeof posts)[number][]][]>((groups, post)
 }, [])
 
 export default function Writing() {
+  const writingArt = useWritingArt()
   return (
     <div className="ch-library">
-      <ChapterPlateArt plate="writing" sizes="(min-width: 64rem) 80vw, 100vw" className="ch-library__band" />
+      <ChapterPlateArt plate="writing" spec={WRITING_CANDIDATES[writingArt].plate} key={writingArt} sizes="(min-width: 64rem) 80vw, 100vw" className="ch-library__band" />
       <ChapterHeader
         numeral="IV"
         kicker="Chapter"

@@ -14,7 +14,7 @@ export interface MenuItem {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export const PRIMARY_MENU: readonly MenuItem[] = [
-  { section: 'about', label: 'About', numeral: '01', meta: 'B.S. Mathematics · YSU' },
+  { section: 'about', label: 'About', numeral: '01', meta: 'Philosophy & Mech. Eng.' },
   { section: 'projects', label: 'Projects', numeral: '02', meta: plural(projects.length, 'artifact') },
   { section: 'research', label: 'Research', numeral: '03', meta: `${currentResearch.length} lines of inquiry` },
   { section: 'writing', label: 'Writings', numeral: '04', meta: plural(posts.length, 'essay') },

@@ -1,11 +1,12 @@
-import { Fragment } from 'react'
+import { Fragment, useMemo } from 'react'
 import { useUiStore } from '../../app/store.ts'
 import { identity } from '../../content/identity.ts'
 import { homeQuotation } from '../../content/quotations.ts'
 import { Avatar, ContactLine, Quotation, SecondaryNav, StudioloLink } from '../components/Chrome.tsx'
 import { KineticMenu } from '../menu/KineticMenu.tsx'
 import { Scene } from '../scene/Scene.tsx'
-import { HOME_SCENE, creditOf, type SceneKey } from '../scene/specs.ts'
+import { HOME_SCENE, WRITING_CANDIDATES, creditOf, type SceneKey } from '../scene/specs.ts'
+import { useWritingArt } from '../scene/useWritingArt.ts'
 import '../layout/home.css'
 
 const isSceneKey = (key: string | null): key is SceneKey => key !== null && key in HOME_SCENE
@@ -13,10 +14,12 @@ const isSceneKey = (key: string | null): key is SceneKey => key !== null && key 
 export default function Home() {
   const preview = useUiStore((s) => s.previewSection)
   const key: SceneKey = isSceneKey(preview) ? preview : 'home'
+  const writingArt = useWritingArt()
+  const scene = useMemo(() => ({ ...HOME_SCENE, writing: WRITING_CANDIDATES[writingArt].home }), [writingArt])
 
   return (
     <section className="ch-home" aria-labelledby="hero-name">
-      <Scene specs={HOME_SCENE} active={key} sizes="(min-width: 64rem) 72vw, 100vw" className="ch-home__scene" />
+      <Scene specs={scene} active={key} sizes="(min-width: 64rem) 72vw, 100vw" className="ch-home__scene" />
 
       <header className="ch-home__top">
         <p className="ch-home__mark">
@@ -52,7 +55,7 @@ export default function Home() {
         <ContactLine className="ch-home__contact" />
         <div className="ch-home__end">
           <p className="ch-home__credit" data-credit>
-            {creditOf(HOME_SCENE[key])}
+            {creditOf(scene[key])}
           </p>
           <StudioloLink className="ch-home__studiolo" />
         </div>

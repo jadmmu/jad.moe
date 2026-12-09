@@ -1,4 +1,4 @@
-export type ArtworkId = 'forge' | 'ribera' | 'zurbaran' | 'athens' | 'water' | 'birds' | 'atlanticus' | 'botticelli'
+export type ArtworkId = 'forge' | 'ribera' | 'zurbaran' | 'athens' | 'rembrandt' | 'jerome' | 'water' | 'birds' | 'atlanticus' | 'botticelli'
 
 export type ArtworkKind = 'painting' | 'drawing'
 
@@ -70,6 +70,32 @@ export const ARTWORKS: Record<ArtworkId, Artwork> = {
     rights: 'Public domain (PD-Art); Wikimedia Commons reproduction stitched from vatican.va',
     widths: [900, 1600],
     aspect: 1.4585,
+  },
+  rembrandt: {
+    id: 'rembrandt',
+    kind: 'painting',
+    artist: 'Rembrandt van Rijn',
+    shortArtist: 'Rembrandt',
+    title: 'Philosopher in Meditation',
+    date: '1632',
+    collection: 'Musée du Louvre, Paris (INV 1740)',
+    source: `${COMMONS}Rembrandt_Harmensz._van_Rijn_038.jpg`,
+    rights: 'Public domain (PD-Art); The Yorck Project reproduction via Wikimedia Commons',
+    widths: [900, 1600],
+    aspect: 1.1666,
+  },
+  jerome: {
+    id: 'jerome',
+    kind: 'painting',
+    artist: 'Michelangelo Merisi da Caravaggio',
+    shortArtist: 'Caravaggio',
+    title: 'Saint Jerome Writing',
+    date: 'c. 1605–06',
+    collection: 'Galleria Borghese, Rome',
+    source: `${COMMONS}Caravaggio_-_Saint_Jerome_-_Galleria_Borghese.jpg`,
+    rights: 'Public domain (PD-Art); Galleria Borghese reproduction via Wikimedia Commons',
+    widths: [900, 1600],
+    aspect: 1.3727,
   },
   water: {
     id: 'water',

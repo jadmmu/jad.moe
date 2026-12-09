@@ -71,10 +71,12 @@ export default function Projects() {
               </p>
             </div>
             <dl className="ch-ledger__facts">
-              <div>
-                <dt>Status</dt>
-                <dd data-status={p.status ?? 'unstated'}>{statusLabel(p)}</dd>
-              </div>
+              {p.status && (
+                <div>
+                  <dt>Status</dt>
+                  <dd data-status={p.status}>{statusLabel(p)}</dd>
+                </div>
+              )}
               <div>
                 <dt>Discipline</dt>
                 <dd>{disciplineOf(p)}</dd>

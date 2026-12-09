@@ -29,7 +29,7 @@ export default function ProjectDetail({ id }: { id: string }) {
       />
 
       <dl className="ch-project__facts" data-reveal>
-        <Meta label="Status">{statusLabel(project)}</Meta>
+        {project.status && <Meta label="Status">{statusLabel(project)}</Meta>}
         <Meta label="Discipline">{disciplineOf(project)}</Meta>
         <Meta label="Domain">{project.domains.map((d) => DOMAIN_INFO[d].plain).join(', ')}</Meta>
         <Meta label="Tools">{project.technologies.join(', ')}</Meta>

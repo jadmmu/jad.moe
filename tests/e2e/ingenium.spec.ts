@@ -132,8 +132,9 @@ test('Interests lists the three domains without inventing work', async ({ page }
   await page.goto('/interests.html')
   for (const name of ['Philosophia', 'Mechanica', 'Scientia']) await expect(page.getByRole('heading', { level: 3, name })).toBeVisible()
   const philosophia = page.locator('.ch-domains__entry').filter({ hasText: 'Philosophia' })
-  await expect(philosophia).toContainText('No projects yet')
-  await expect(philosophia).toContainText('No essays yet')
+  await expect(philosophia).toContainText('no projects or essays yet')
+  await expect(philosophia).toContainText('Political philosophy')
+  await expect(page.locator('.ch-domains__entry').filter({ hasText: 'Mechanica' })).toContainText('Dynamic soaring')
 })
 
 test.describe('projects', () => {
@@ -153,7 +154,7 @@ test.describe('projects', () => {
     const response = await page.goto('/projects/aquadesic.html')
     expect(response?.status()).toBe(200)
     await expect(page.getByRole('heading', { level: 1, name: 'AQUADESIC' })).toBeVisible()
-    await expect(page.locator('.ch-project__facts')).toContainText('Not stated')
+    await expect(page.locator('.ch-project__facts')).not.toContainText('Status')
     await page.reload()
     await expect(page.getByRole('heading', { level: 1, name: 'AQUADESIC' })).toBeVisible()
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://jad.moe/projects/aquadesic.html')
@@ -169,7 +170,8 @@ test('research distinguishes completed from in-progress and unstated work', asyn
   await page.goto('/research.html')
   const stages = await page.locator('.ch-inquiry__entry').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.stage))
   expect(stages).toEqual(['complete', 'in-progress', 'unstated'])
-  await expect(page.locator('[data-stage="unstated"]')).toContainText('Status not stated')
+  await expect(page.locator('[data-stage="unstated"]')).toContainText('Working software')
+  await expect(page.locator('main')).not.toContainText(/manifests only|status not stated|no artifacts claimed/i)
 })
 
 test.describe('correspondence', () => {
@@ -208,5 +210,45 @@ test.describe('touch', () => {
     await expect(scene(page)).toHaveAttribute('data-scene', 'writing')
     await link.tap()
     await expect(page).toHaveURL('/blog.html')
+  })
+})
+
+test.describe('academic identity', () => {
+  test('home and About describe current undergraduate study, not a degree', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.dv-menu--stage .dv-menu__meta').first()).toHaveText('Philosophy & Mech. Eng.')
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Undergraduate student at Youngstown State University/)
+    await page.goto('/about.html')
+    await expect(page.locator('main')).toContainText('working toward a dual major in Philosophy and Mechanical Engineering')
+    await expect(page.locator('main')).not.toContainText(/B\.S\.|bachelor|degree/i)
+  })
+
+  test('reports lists the phi report that research links to', async ({ page }) => {
+    await page.goto('/reports.html')
+    const entry = page.locator('[data-report="phi"]')
+    await expect(entry.getByRole('link', { name: /A Verified Compiler from a Small LISP/ })).toHaveAttribute('href', '/assets/phi.pdf')
+    await page.goto('/research.html')
+    await expect(page.locator('.ch-appendices')).toContainText('One report')
+  })
+})
+
+test.describe('Writings artwork candidates', () => {
+  const candidates: readonly [string, string][] = [
+    ['rembrandt', 'Rembrandt · Philosopher in Meditation · 1632'],
+    ['jerome', 'Caravaggio · Saint Jerome Writing · c. 1605–06'],
+  ]
+  for (const [id, credit] of candidates) {
+    test(`?writings=${id} previews the candidate on home and in the chapter`, async ({ page }) => {
+      await page.goto(`/?writings=${id}`)
+      await menuLink(page, 'Writings').hover()
+      await expect(page.locator('[data-credit]')).toContainText(credit)
+      await page.goto(`/blog.html?writings=${id}`)
+      await expect(page.locator('.ch-plate-wrap__credit')).toHaveText(credit)
+    })
+  }
+
+  test('without the parameter the current artwork is unchanged', async ({ page }) => {
+    await page.goto('/blog.html')
+    await expect(page.locator('.ch-plate-wrap__credit')).toContainText('Raphael')
   })
 })

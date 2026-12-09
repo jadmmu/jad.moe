@@ -19,7 +19,7 @@ export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
     verb: 'To question.',
     plain: 'Philosophy',
     environment: 'A monumental classical study, lit like a Spanish Golden Age interior.',
-    subjects: ['Ethics', 'Logic', 'Epistemology', 'Metaphysics', 'Political philosophy', 'Philosophy of science', 'Intellectual history'],
+    subjects: ['Logic and formal reasoning', 'Epistemology and metaphysics', 'Political philosophy', 'Philosophy of science'],
   },
   mechanica: {
     id: 'mechanica',
@@ -29,12 +29,12 @@ export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
     plain: 'Engineering',
     environment: 'A Renaissance workshop that gradually admits contemporary aerospace instruments and flow visualisation.',
     subjects: [
-      'Mechanical engineering',
-      'Aerospace engineering',
-      'Fluid dynamics',
+      'Fluid mechanics and aerodynamics',
       'Computational fluid dynamics',
-      'Engineering design',
-      'Software and systems engineering',
+      'Turbulence and wake dynamics',
+      'Propulsion',
+      'Aerospace and mechanical design',
+      'Dynamic soaring',
     ],
   },
   scientia: {
@@ -42,9 +42,9 @@ export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
     numeral: 'III',
     name: 'Scientia',
     verb: 'To understand.',
-    plain: 'Mathematics and physics',
+    plain: 'Natural science',
     environment: 'A celestial observatory joining astronomical instruments, geometry and computational representation.',
-    subjects: ['Mathematics', 'Physics', 'Computational research', 'Formal verification', 'Numerical methods'],
+    subjects: ['Applied mathematics', 'Partial differential equations', 'Computational physics', 'Numerical methods', 'Mathematical modeling'],
   },
 }
 

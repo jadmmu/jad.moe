@@ -3,7 +3,7 @@ import type { ContactLink } from './types.ts'
 export const profile = {
   name: 'Jad Assaf',
   intro:
-    "B.S. in Mathematics @ Youngstown State University. Systems software and computational physics, compilers, kernel programming, low-latency C++, GPU-accelerated simulations, Classical Analysis & ODES, PDES, and graphics programming. If you're interested in my work or just want to contact me you can reach me on any of these below.",
+    'Undergraduate student at Youngstown State University, working toward a dual major in Philosophy and Mechanical Engineering. Interested in philosophy, aerospace engineering, fluid dynamics, and natural science; background in compilers, formal verification, and high-performance software.',
   email: 'assaf.jad230@gmail.com',
   resume: '/assets/resume.pdf',
 } as const
