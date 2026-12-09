@@ -140,3 +140,7 @@ See `content-model.md`.
 - The store gained one transient field, `previewSection` (menu hover/focus), cleared on every route commit.
 - GSAP moved from the Pilgrimage chunk into the entry chunk; three.js remains confined to `RealmStage`.
 - Details: `phase-1a-design-system.md`, `phase-1a-animation-contracts.md`, `phase-1a-visual-review.md`.
+
+## Phase 1R (INGENIUM) changes
+
+The DIVINA documents in this folder are kept as the historical record of Phases 0 and 1A. Phase 1R changed the artistic direction to INGENIUM without changing the architecture: per-destination historical artwork plates and engineering overlays in the composition engine, a central identity config for the avatar, and the Dante realms replaced by Philosophia, Mechanica and Scientia under `/studiolo` with the `/pilgrimage` URLs kept as aliases. See `docs/ingenium/`.
