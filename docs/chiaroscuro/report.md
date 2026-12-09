@@ -59,9 +59,9 @@ The Studiolo's WebGL chunk (897 KB raw / 234 KB gzip) and other chapter artwork 
 
 ## Unresolved issues and assumptions
 
-1. **Enrollment status.** The site says “B.S. in Mathematics @ Youngstown State University.” Whether this is current enrollment or a completed degree is not stated in any source I could read (the résumé PDF text could not be extracted). Needs your confirmation.
-2. **Intended future studies** are not mentioned anywhere in the content, so the About page has no such section.
-3. **AQUADESIC report.** `public/assets/aquadesic_thesis.pdf` exists but was removed from the site in an earlier commit; it is still unlinked. Research status is therefore “not stated”.
+1. **Academic status.** Resolved in `academic-refinement.md`: undergraduate at Youngstown State University, working toward a dual major in Philosophy and Mechanical Engineering.
+2. **Reports.** The phi report is now listed on the Reports page (see `academic-refinement.md`).
+3. **AQUADESIC report.** `public/assets/aquadesic_thesis.pdf` exists but was removed from the site in an earlier commit; it is still unlinked. Research labels it “Working software”.
 4. **Project screenshots.** None exist; detail pages support an image field but none is shown.
 5. **Studiolo** remains a placeholder: interior design, WebGL realms and content are unimplemented. Only the threshold transition was integrated.
 6. **Provenance.** The Stirner and Voltaire reproductions were supplied by you; the underlying works are public domain but the files' sources are unknown (see `docs/ingenium/artwork-manifest.md`).
