@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { DestinationLink, useDestination } from '../../app/navigation/NavigationProvider.tsx'
@@ -49,24 +49,50 @@ export function KineticMenu({
   )
 
   const links = () => [...(scope.current?.querySelectorAll<HTMLAnchorElement>('a[data-menu-link]') ?? [])]
+  const focusedLink = () => links().find((a) => a === document.activeElement) ?? null
 
-  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+  const handleKey = (e: KeyboardEvent<HTMLElement> | globalThis.KeyboardEvent, fromPage: boolean) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
     const all = links()
-    const index = all.indexOf(document.activeElement as HTMLAnchorElement)
-    if (index < 0) return
-    if (e.key === ' ') {
+    const focused = focusedLink()
+    if (!fromPage && !focused) return
+    const selected = useUiStore.getState().previewSection
+    const index = all.findIndex((a) => a.dataset.menuLink === selected)
+    if (e.key === ' ' || e.key === 'Enter') {
+      const target = (fromPage ? e.key === 'Enter' && all[index] : e.key === ' ' && focused) || null
+      if (!target) return
       e.preventDefault()
-      all[index]?.click()
+      target.click()
       return
     }
     const move = NAV_KEYS[e.key]
     if (!move) return
     e.preventDefault()
-    all[move(index, all.length)]?.focus()
+    const from = index >= 0 ? index : focused ? all.indexOf(focused) : -1
+    const last = e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'End'
+    all[from >= 0 ? move(from, all.length) : last ? all.length - 1 : 0]?.focus()
   }
 
-  const onPointerEnter = (section: MenuItem['section']) => (e: PointerEvent) => {
-    if (e.pointerType !== 'touch') setPreview(section)
+  const pageKey = useRef(handleKey)
+  useEffect(() => {
+    pageKey.current = handleKey
+  })
+
+  useEffect(() => {
+    if (variant !== 'stage') return
+    const listener = (e: globalThis.KeyboardEvent) => {
+      const at = document.activeElement
+      if (at && at !== document.body && at !== document.documentElement && at.id !== 'main') return
+      pageKey.current(e, true)
+    }
+    document.addEventListener('keydown', listener)
+    return () => document.removeEventListener('keydown', listener)
+  }, [variant])
+
+  const onPointerEnter = (section: MenuItem['section']) => (e: PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType === 'touch') return
+    setPreview(section)
+    if (focusedLink() && document.activeElement !== e.currentTarget) e.currentTarget.focus({ preventScroll: true })
   }
 
   const onPointerDown = (section: MenuItem['section']) => (e: PointerEvent) => {
@@ -78,9 +104,9 @@ export function KineticMenu({
       ref={scope}
       aria-label={label}
       className={`dv-menu dv-menu--${variant}`}
-      onKeyDown={onKeyDown}
+      onKeyDown={(e) => handleKey(e, false)}
       onPointerLeave={(e) => {
-        if (e.pointerType !== 'touch') setPreview(null)
+        if (e.pointerType !== 'touch') setPreview((focusedLink()?.dataset.menuLink as MenuItem['section'] | undefined) ?? null)
       }}
       onPointerCancel={() => setPreview(null)}
       onBlur={(e) => {
@@ -95,7 +121,7 @@ export function KineticMenu({
               <DestinationLink
                 to={{ kind: 'section', section: item.section }}
                 className="dv-menu__link"
-                data-menu-link
+                data-menu-link={item.section}
                 onPointerEnter={onPointerEnter(item.section)}
                 onPointerDown={onPointerDown(item.section)}
                 onFocus={() => setPreview(item.section)}

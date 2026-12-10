@@ -38,7 +38,7 @@ jobs:
 
       - run: pnpm verify:dist
 
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - run: pnpm test:e2e
         env:
