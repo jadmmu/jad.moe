@@ -1,110 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jad Assaf — jad.moe</title>
-    <link rel="icon" type="image/png" href="assets/images/tabicon.png">
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-    <header class="banner"></header>
-
-    <nav class="nav">
-        <a href="index.html" class="active">Home</a>
-        <a href="about.html">About</a>
-        <a href="research.html">Research</a>
-        <a href="interests.html">Interests</a>
-        <a href="projects.html">Projects</a>
-        <a href="blog.html">Blog</a>
-    </nav>
-
-    <main>
-
-        <section class="hero">
-            <img src="assets/images/jadpfp.jpg" alt="Jad Assaf" class="profile-pic">
-            <h1>Jad Assaf</h1>
-            <p>
-                B.S. in Mathematics @ Youngstown State University.
-                Systems software and computational physics, compilers, kernel programming,
-                low-latency C++, GPU-accelerated simulations, Classical Analysis & ODES, PDES, and graphics programming.
-                If you're interested in my work or just want to contact me you can reach me on any of these below.
-            </p>
-            <div class="contact-links">
-                <a href="https://github.com/jadmmu" target="_blank">GitHub: @jadmmu</a>
-                <span>Discord: jadmmu</span>
-                <a id="email" onclick="copyEmail()" style="cursor: pointer;">Email: assaf.jad230@gmail.com</a>
-                <a href="assets/resume.pdf" target="_blank">Resume</a>
-            </div>
-            <span id="copied">Copied to clipboard</span>
-        </section>
-
-
-        <section class="portfolio">
-            <h2>Recent Projects</h2>
-
-            <div class="project">
-                <h3><a href="https://github.com/jadmmu/aquadesic" target="_blank">AQUADESIC</a></h3>
-                <p>
-                    GPU-accelerated Weakly Compressible SPH solver for real-time CFD.
-                    OpenGL compute shaders, 12,000+ particles at 60 FPS, spatial hashing.
-                </p>
-                <div class="badges">
-                    <span class="cpp">C++</span>
-                    <span class="llvm">OpenGL</span>
-                    <span class="kernel">Compute Shaders</span>
-                </div>
-            </div>
-
-            <div class="project">
-                <h3>phi</h3>
-                <p>
-                    Formally verified LISP compiler in Lean 4. Proves semantic equivalence
-                    between source AST and stack bytecode using dependent types, zero <code>sorry</code>.
-                </p>
-                <div class="badges">
-                    <span class="haskell">Lean 4</span>
-                    <span class="compiler">Formal Verification</span>
-                </div>
-            </div>
-
-            <div class="project">
-                <h3>haskompile</h3>
-                <p>
-                    Ahead-of-time compiler in Haskell targeting LLVM IR for native executable generation.
-                </p>
-                <div class="badges">
-                    <span class="haskell">Haskell</span>
-                    <span class="llvm">LLVM</span>
-                    <span class="compiler">Compiler Architecture</span>
-                </div>
-            </div>
-
-            <p style="margin-top: 2rem; text-align: center;">
-                <a href="projects.html" style="color: #74a7f5;">View all projects →</a>
-            </p>
-        </section>
-
-    </main>
-
-
-    <footer class="social">
-        <a href="https://github.com/jadmmu" target="_blank">GitHub</a>
-        <a href="https://x.com/squallstrings" target="_blank">X</a>
-        <a href="https://www.linkedin.com/in/jad-assaf-6964b93a0/" target="_blank">LinkedIn</a>
-    </footer>
-
-    <script>
-        function copyEmail() {
-            navigator.clipboard.writeText("assaf.jad230@gmail.com");
-            const msg = document.getElementById("copied");
-            msg.style.opacity = "1";
-            setTimeout(() => msg.style.opacity = "0", 1400);
-        }
-    </script>
-</body>
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/png" href="/assets/images/tabicon.png" />
+    <link rel="apple-touch-icon" href="/identity/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Jad Assaf" href="/rss.xml" />
+    <!--app-head-->
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

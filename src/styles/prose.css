@@ -1,0 +1,192 @@
+@import 'katex/dist/katex.min.css';
+
+.prose {
+  color: var(--dv-fg);
+  font-family: var(--ch-font-text);
+  font-weight: 360;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  hanging-punctuation: first;
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2,
+.prose h3 {
+  font-family: var(--dv-font-serif);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ch-bone);
+  scroll-margin-top: 2rem;
+}
+
+.prose h2 {
+  font-size: clamp(1.75rem, 2.4vw, 2.2rem);
+  margin-top: 2.4em;
+}
+
+.prose h3 {
+  font-size: clamp(1.35rem, 1.8vw, 1.6rem);
+  margin-top: 2em;
+}
+
+.prose .heading-anchor {
+  margin-left: 0.4em;
+  color: var(--dv-fg-subtle);
+  text-decoration: none;
+  font-family: var(--dv-font-mono);
+  font-size: 0.6em;
+  vertical-align: 0.2em;
+}
+
+.prose .heading-anchor:hover,
+.prose .heading-anchor:focus-visible {
+  color: var(--dv-accent-ink);
+}
+
+.prose a {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--dv-accent) 70%, transparent);
+}
+
+.prose a:hover {
+  color: var(--dv-accent-ink);
+}
+
+.prose strong {
+  color: var(--dv-fg);
+  font-weight: 650;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose ul {
+  list-style: square;
+}
+
+.prose ul li::marker {
+  color: var(--dv-accent);
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose ol li::marker {
+  font-family: var(--dv-font-mono);
+  font-size: 0.85em;
+  color: var(--dv-fg-subtle);
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  border-left: 1px solid var(--ch-ochre);
+  padding-left: 1.1em;
+  font-family: var(--dv-font-serif);
+  font-style: italic;
+  font-size: 1.2em;
+  color: var(--dv-fg-muted);
+}
+
+.prose pre {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--dv-line);
+  overflow-x: auto;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  font-variant-numeric: normal;
+  tab-size: 2;
+}
+
+.prose pre.shiki {
+  background-color: var(--dv-surface) !important;
+}
+
+.prose code {
+  font-variant-numeric: normal;
+}
+
+.prose pre:focus-visible {
+  outline-offset: 2px;
+}
+
+.prose sup a {
+  font-family: var(--dv-font-mono);
+  font-size: 0.75em;
+  text-decoration: none;
+  color: var(--ch-ochre);
+}
+
+.prose .footnotes {
+  margin-top: 3.5em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--dv-line-strong);
+  font-size: 0.95rem;
+  color: var(--dv-fg-muted);
+}
+
+.prose .footnotes h2 {
+  margin-top: 0;
+  font-family: var(--dv-font-mono);
+  font-weight: 400;
+  font-size: var(--ch-type-meta);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dv-fg-subtle);
+}
+
+.prose .data-footnote-backref {
+  text-decoration: none;
+}
+
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  font-size: 0.95em;
+}
+
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--dv-line);
+  padding: 0.5rem 0.9rem;
+  text-align: left;
+}
+
+.prose th {
+  font-family: var(--dv-font-mono);
+  font-size: var(--dv-type-annotation);
+  letter-spacing: var(--dv-tracking-annotation);
+  text-transform: uppercase;
+  color: var(--dv-fg-subtle);
+  border-bottom-color: var(--dv-line-strong);
+}
+
+.prose td {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.prose .katex {
+  font-size: 1.08em;
+}
+
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.75rem 0;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--dv-line);
+}

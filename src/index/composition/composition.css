@@ -1,0 +1,352 @@
+@property --tx {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --ty {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --rot {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --s {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+.dv-composition {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+  container-type: size;
+}
+
+.dv-composition__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.dv-composition__depth {
+  position: absolute;
+  inset: -2%;
+  will-change: transform;
+}
+
+.dv-composition__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.dv-layer {
+  position: absolute;
+  transform: translate(calc(var(--tx) * 1%), calc(var(--ty) * 1%)) rotate(calc(var(--rot) * 1deg)) scale(var(--s));
+}
+
+.dv-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dv-layer--full {
+  inset: 0;
+}
+
+.dv-layer--rays {
+  left: -14%;
+  top: -26%;
+  width: 140%;
+  height: 140%;
+}
+
+.dv-layer--sphere {
+  left: 18%;
+  top: 6%;
+  width: 76%;
+  height: 76%;
+}
+
+.dv-layer--rings {
+  left: 9.2105%;
+  top: 9.2105%;
+  width: 81.579%;
+  height: 81.579%;
+}
+
+.dv-layer--globe {
+  left: 42.105%;
+  top: 42.105%;
+  width: 15.789%;
+  height: 15.789%;
+}
+
+.dv-composition__slab {
+  position: absolute;
+  transform: translateX(calc(var(--tx) * 1%));
+  top: -20%;
+  bottom: -20%;
+  left: 38%;
+  width: 34%;
+}
+
+.dv-composition__slab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: skewX(var(--dv-diagonal));
+  background: var(--dv-slab);
+}
+
+.dv-composition__stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -9%;
+  width: 1.1rem;
+  background: var(--dv-accent);
+  transform: skewX(var(--dv-diagonal));
+}
+
+.dv-composition__word {
+  position: absolute;
+  right: -0.06em;
+  top: 50%;
+  margin: 0;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+  font-size: clamp(7rem, 15vw, 17rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--dv-fg-subtle);
+  white-space: nowrap;
+  opacity: 0.55;
+}
+
+.dv-composition__caption {
+  position: absolute;
+  right: var(--dv-space-gutter);
+  top: clamp(4.5rem, 10vh, 6.5rem);
+  margin: 0;
+  display: flex;
+  gap: 0.9em;
+  align-items: baseline;
+  color: var(--dv-fg-muted);
+}
+
+@media (max-width: 63.99rem) {
+  .dv-composition__caption {
+    display: none;
+  }
+}
+
+.dv-composition__numeral {
+  color: var(--dv-accent-ink);
+}
+
+.dv-composition--header [data-layer='sphere'],
+.dv-composition--header .dv-composition__word,
+.dv-composition--header .dv-composition__caption {
+  display: none;
+}
+
+.dv-composition--header .dv-composition__slab {
+  left: 52%;
+  width: 26%;
+}
+
+.art-hair,
+.art-line,
+.art-bold {
+  fill: none;
+  stroke: var(--dv-art-line);
+  stroke-linecap: round;
+}
+
+.art-hair {
+  stroke-width: 0.8;
+  opacity: 0.5;
+}
+
+.art-line {
+  stroke-width: 1.4;
+  opacity: 0.85;
+}
+
+.art-bold {
+  stroke-width: 2.6;
+}
+
+.art-dash {
+  stroke-dasharray: 3 7;
+}
+
+.art-hatch {
+  stroke: var(--dv-art-line);
+  stroke-width: 0.9;
+  opacity: 0.55;
+}
+
+.art-rays path {
+  opacity: 0.7;
+}
+
+.art-fill-bg {
+  fill: var(--dv-bg);
+}
+
+.art-fill-accent {
+  fill: var(--dv-accent);
+  stroke: none;
+}
+
+.art-accent-stroke {
+  fill: none;
+  stroke: var(--dv-accent);
+  stroke-width: 4;
+}
+
+
+.art-labels text,
+.art-caption {
+  font-family: var(--dv-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--dv-fg-subtle);
+}
+
+.dv-composition__domain {
+  color: var(--dv-fg);
+  padding-right: 0.9em;
+  border-right: 1px solid var(--dv-line-strong);
+}
+
+.dv-composition--header .dv-composition__stage {
+  top: 0;
+  transform: translate(-50%, -8%);
+}
+
+.dv-plate-slot {
+  position: absolute;
+  inset: 0;
+}
+
+.dv-plate {
+  position: absolute;
+  overflow: hidden;
+}
+
+.dv-plate__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.dv-plate__img[data-loaded] {
+  opacity: 1;
+}
+
+.dv-plate--color {
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+.dv-plate--ink .dv-plate__img {
+  visibility: hidden;
+}
+
+.dv-plate__ink {
+  position: absolute;
+  inset: 0;
+  background: var(--dv-art-line);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.dv-plate__ink[style] {
+  opacity: 0.92;
+}
+
+.dv-plate--paper {
+  box-shadow: 0 0 0 1px var(--dv-line-strong);
+}
+
+[data-plate-art='forge'] .dv-plate__img {
+  filter: brightness(0.9) saturate(0.95);
+}
+
+[data-plate-art='athens'] .dv-plate__img {
+  filter: brightness(0.78) contrast(1.06);
+}
+
+[data-plate-art='botticelli'] .dv-plate__img {
+  filter: brightness(0.74) contrast(1.08);
+}
+
+[data-plate-art='ribera'] {
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+[data-plate-art='zurbaran'] {
+  mask-image: none;
+}
+
+.art-eng,
+.art-eng-hair {
+  fill: none;
+  stroke: var(--dv-engineering);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-eng {
+  stroke-width: 1.6;
+}
+
+.art-eng-hair {
+  stroke-width: 0.9;
+  opacity: 0.75;
+}
+
+.art-eng-fill {
+  fill: color-mix(in srgb, var(--dv-engineering) 12%, transparent);
+}
+
+.art-eng-quiet {
+  opacity: 0.7;
+}
+
+.art-eng-label {
+  font-family: var(--dv-font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--dv-engineering);
+}
+
+.art-fill-paper {
+  fill: var(--dv-paper);
+}
+
+.art-fill-ink {
+  fill: var(--dv-ink);
+}

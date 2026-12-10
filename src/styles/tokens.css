@@ -1,0 +1,218 @@
+:root {
+  --dv-font-display: 'Big Shoulders Display Variable', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+  --dv-font-serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, 'Palatino Linotype', Georgia, serif;
+  --ch-font-text: 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif;
+  --dv-font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --dv-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --dv-text-xs: 0.75rem;
+  --dv-text-sm: 0.875rem;
+  --dv-text-base: 1rem;
+  --dv-text-lg: 1.125rem;
+  --dv-text-xl: 1.25rem;
+  --dv-text-2xl: 1.75rem;
+  --dv-text-3xl: 2.25rem;
+
+  --dv-type-colossal: clamp(4.25rem, 10.5vw, 13rem);
+  --dv-type-title: clamp(3.25rem, 8vw, 8.5rem);
+  --dv-type-menu: clamp(2.5rem, 4.4vw, 5rem);
+  --dv-type-rail: clamp(1.6rem, 2.2vw, 2.25rem);
+  --dv-type-section: clamp(1.75rem, 2.8vw, 2.75rem);
+  --dv-type-artifact: clamp(2rem, 3.6vw, 3.5rem);
+  --dv-type-lead: clamp(1.3rem, 1.7vw, 1.75rem);
+  --dv-type-quote: clamp(1.15rem, 1.5vw, 1.6rem);
+  --dv-type-annotation: 0.75rem;
+  --dv-tracking-annotation: 0.16em;
+  --dv-tracking-display: 0.01em;
+  --dv-leading-body: 1.65;
+  --dv-leading-heading: 1.2;
+  --dv-leading-display: 0.86;
+
+  --dv-space-1: 0.25rem;
+  --dv-space-2: 0.5rem;
+  --dv-space-3: 0.75rem;
+  --dv-space-4: 1rem;
+  --dv-space-6: 1.5rem;
+  --dv-space-8: 2rem;
+  --dv-space-12: 3rem;
+  --dv-space-gutter: clamp(1rem, 3vw, 3rem);
+  --dv-measure: 46rem;
+  --dv-measure-wide: 72rem;
+  --dv-rail-width: clamp(15rem, 19vw, 19rem);
+
+  --dv-radius-sm: 2px;
+  --dv-radius-md: 4px;
+  --dv-border-width: 1px;
+  --dv-border-accent-width: 3px;
+  --dv-skew: -12deg;
+  --dv-diagonal: -14deg;
+
+  --dv-z-base: 0;
+  --dv-z-art: 1;
+  --dv-z-raised: 10;
+  --dv-z-header: 100;
+  --dv-z-sheet: 500;
+  --dv-z-curtain: 900;
+  --dv-z-overlay: 1000;
+  --dv-z-skip-link: 10000;
+
+  --dv-duration-instant: 80ms;
+  --dv-duration-fast: 160ms;
+  --dv-duration-hover: 190ms;
+  --dv-duration-base: 280ms;
+  --dv-duration-route-out: 220ms;
+  --dv-duration-route-in: 340ms;
+  --dv-duration-slow: 520ms;
+  --dv-duration-composition: 700ms;
+  --dv-duration-cinematic: 1200ms;
+  --dv-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dv-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --dv-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dv-ease-kinetic: cubic-bezier(0.7, 0, 0.2, 1);
+
+  --dv-ink: #151411;
+  --dv-ivory: #eee5d2;
+  --dv-slate: #8e979c;
+  --dv-crimson: #d85851;
+  --dv-venetian: #782f32;
+  --dv-brass: #ad8b51;
+  --dv-brass-light: #c9a66b;
+  --dv-prussian: #253d50;
+  --dv-olive: #706a4c;
+  --dv-celestial: #a9cbe8;
+  --dv-sci-line: #9cc0da;
+
+  --dv-focus: #f2d27a;
+
+  color-scheme: dark;
+}
+
+:root,
+[data-theme='index'] {
+  --ch-ground: #141214;
+  --ch-shadow: #1c1e21;
+  --ch-umber: #4b3728;
+  --ch-earth: #715843;
+  --ch-ochre: #af8f59;
+  --ch-lit: #dfc789;
+  --ch-bone: #e6d8cf;
+  --ch-dim: #b8a796;
+  --dv-bg: var(--ch-ground);
+  --dv-surface: #1a1719;
+  --dv-surface-raised: #221e1f;
+  --dv-fg: var(--ch-bone);
+  --dv-fg-muted: #c9b8a8;
+  --dv-fg-subtle: #a39280;
+  --dv-accent: var(--ch-ochre);
+  --dv-accent-strong: var(--ch-lit);
+  --dv-accent-ink: var(--ch-lit);
+  --dv-on-accent: var(--ch-ground);
+  --dv-slab: rgb(223 199 137 / 0.1);
+  --dv-invitation: var(--ch-lit);
+  --dv-line: rgb(230 216 207 / 0.11);
+  --dv-line-strong: rgb(230 216 207 / 0.24);
+  --dv-art-line: var(--ch-bone);
+  --dv-engineering: var(--ch-lit);
+  --dv-paper: var(--ch-bone);
+  --dv-border: rgb(230 216 207 / 0.16);
+  --dv-focus: var(--ch-lit);
+  --ch-type-name: clamp(3.4rem, 7.6vw, 8.4rem);
+  --ch-type-chapter: clamp(3rem, 6.2vw, 6.6rem);
+  --ch-type-title: clamp(2.4rem, 4.6vw, 4.4rem);
+  --ch-type-entry: clamp(1.6rem, 2.3vw, 2.2rem);
+  --ch-type-lead: clamp(1.3rem, 1.55vw, 1.6rem);
+  --ch-type-body: 1.125rem;
+  --ch-type-caption: 0.95rem;
+  --ch-type-meta: 0.75rem;
+  --ch-measure: 36rem;
+  --ch-gutter: clamp(1.25rem, 6vw, 6.5rem);
+}
+
+[data-theme='philosophia'] {
+  --dv-bg: #171212;
+  --dv-surface: #221a1a;
+  --dv-surface-raised: #2c2121;
+  --dv-fg: var(--dv-ivory);
+  --dv-fg-muted: #d3c3b8;
+  --dv-fg-subtle: #a3938c;
+  --dv-accent: var(--dv-crimson);
+  --dv-accent-strong: #ef837c;
+  --dv-accent-ink: #f08a83;
+  --dv-on-accent: var(--dv-ink);
+  --dv-slab: #4a2427;
+  --dv-invitation: var(--dv-brass-light);
+  --dv-line: #3a2a2a;
+  --dv-line-strong: #5e4646;
+  --dv-art-line: #e8d9cc;
+  --dv-engineering: var(--dv-sci-line);
+  --dv-paper: var(--dv-ivory);
+  --dv-border: #3a2a2a;
+}
+
+[data-theme='mechanica'] {
+  --dv-bg: #15140f;
+  --dv-surface: #1f1d16;
+  --dv-surface-raised: #2a271d;
+  --dv-fg: var(--dv-ivory);
+  --dv-fg-muted: #d0c6ad;
+  --dv-fg-subtle: #a49c84;
+  --dv-accent: var(--dv-brass-light);
+  --dv-accent-strong: #e0c290;
+  --dv-accent-ink: var(--dv-brass-light);
+  --dv-on-accent: var(--dv-ink);
+  --dv-slab: #34311f;
+  --dv-invitation: var(--dv-brass-light);
+  --dv-line: #353124;
+  --dv-line-strong: #575038;
+  --dv-art-line: #e6dcc4;
+  --dv-engineering: var(--dv-sci-line);
+  --dv-paper: var(--dv-ivory);
+  --dv-border: #353124;
+}
+
+[data-theme='scientia'] {
+  --dv-bg: #0f171e;
+  --dv-surface: #16222c;
+  --dv-surface-raised: #1d2c38;
+  --dv-fg: #eef1f2;
+  --dv-fg-muted: #c6d3dd;
+  --dv-fg-subtle: #94a9ba;
+  --dv-accent: var(--dv-celestial);
+  --dv-accent-strong: #cfe2f2;
+  --dv-accent-ink: var(--dv-celestial);
+  --dv-on-accent: var(--dv-ink);
+  --dv-slab: #1e3344;
+  --dv-invitation: var(--dv-brass-light);
+  --dv-line: #22384a;
+  --dv-line-strong: #3d5a72;
+  --dv-art-line: #dbe8f2;
+  --dv-engineering: var(--dv-celestial);
+  --dv-paper: var(--dv-ivory);
+  --dv-border: #2a4357;
+}
+
+:root[data-motion='reduce'] {
+  --dv-duration-instant: 0ms;
+  --dv-duration-fast: 0ms;
+  --dv-duration-hover: 0ms;
+  --dv-duration-base: 0ms;
+  --dv-duration-route-out: 0ms;
+  --dv-duration-route-in: 0ms;
+  --dv-duration-slow: 0ms;
+  --dv-duration-composition: 0ms;
+  --dv-duration-cinematic: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    --dv-duration-instant: 0ms;
+    --dv-duration-fast: 0ms;
+    --dv-duration-hover: 0ms;
+    --dv-duration-base: 0ms;
+    --dv-duration-route-out: 0ms;
+    --dv-duration-route-in: 0ms;
+    --dv-duration-slow: 0ms;
+    --dv-duration-composition: 0ms;
+    --dv-duration-cinematic: 0ms;
+  }
+}
