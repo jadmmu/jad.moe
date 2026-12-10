@@ -32,9 +32,9 @@ type Targets = gsap.TweenTarget
 export function textEntrance(targets: Targets, options: { stagger?: number; distance?: number } = {}): gsap.core.Tween {
   return gsap.fromTo(
     targets,
-    { autoAlpha: 0, y: options.distance ?? 26, skewY: 1.5 },
+    { opacity: 0, y: options.distance ?? 26, skewY: 1.5 },
     {
-      autoAlpha: 1,
+      opacity: 1,
       y: 0,
       skewY: 0,
       duration: duration('route-in'),
@@ -96,8 +96,8 @@ export function contentExit(targets: Targets): gsap.core.Tween {
 export function contentEnter(targets: Targets): gsap.core.Tween {
   return gsap.fromTo(
     targets,
-    { autoAlpha: 0, x: 28 },
-    { autoAlpha: 1, x: 0, duration: duration('route-in'), ease: EASE.enter, clearProps: 'opacity,visibility,transform' },
+    { opacity: 0, x: 28 },
+    { opacity: 1, x: 0, duration: duration('route-in'), ease: EASE.enter, clearProps: 'opacity,visibility,transform' },
   )
 }
 
