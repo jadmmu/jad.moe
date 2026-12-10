@@ -65,12 +65,6 @@ const SHOTS: Shot[] = [
   ...PAGES.flatMap(([name, path]) => [view(name, path, 'w1440'), view(`${name}-full`, path, 'w1440', { fullPage: true }), view(name, path, 'w390', { fullPage: true })]),
   view('11-projects', '/projects.html', 'w768'),
   view('10-about', '/about.html', 'w1920'),
-  ...(['athens', 'rembrandt', 'jerome'] as const).flatMap((art) =>
-    (['w1440', 'w390'] as const).flatMap((v) => [
-      view(`30-writings-${art}-home`, `/?writings=${art}`, v, { act: hover('Writings') }),
-      view(`31-writings-${art}-chapter`, `/blog.html?writings=${art}`, v),
-    ]),
-  ),
 ]
 
 await mkdir(out, { recursive: true })

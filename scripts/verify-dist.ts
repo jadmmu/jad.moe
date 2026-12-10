@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { projects } from '../src/content/projects.ts'
+import { ARTWORKS, artworkSrc } from '../src/content/artworks.ts'
 
 const dist = path.resolve(process.argv[2] ?? 'dist')
 const failures: string[] = []
@@ -53,6 +54,9 @@ for (const file of [...REQUIRED, ...postSlugs.map((s) => `posts/${s}.html`), ...
 
 check(readFileSync(path.join(dist, 'CNAME'), 'utf8').trim() === 'jad.moe', 'CNAME is not jad.moe')
 check(!existsSync(path.join(dist, '.vite')), 'build manifest leaked into output')
+
+const shipped = new Set(Object.values(ARTWORKS).flatMap((art) => (['color', 'ink', 'paper'] as const).flatMap((v) => art.widths.map((w) => artworkSrc(art, v, w)))))
+for (const file of readdirSync(path.join(dist, 'art'))) check(shipped.has(`/art/${file}`), `unreferenced artwork art/${file}`)
 
 const sitemap = readFileSync(path.join(dist, 'sitemap.xml'), 'utf8')
 for (const p of projects) check(sitemap.includes(`https://jad.moe/projects/${p.id}.html`), `sitemap.xml misses ${p.id}`)

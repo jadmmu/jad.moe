@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { DestinationLink } from '../../app/navigation/NavigationProvider.tsx'
 import type { Destination } from '../../app/routes.ts'
 import { Plate } from '../scene/Scene.tsx'
-import { CHAPTER_PLATES, creditOf, type ChapterPlate, type SceneSpec } from '../scene/specs.ts'
+import { CHAPTER_PLATES, creditOf, type ChapterPlate } from '../scene/specs.ts'
 
 export function ChapterHeader({
   numeral,
@@ -48,7 +48,8 @@ export function ChapterHeader({
   )
 }
 
-export function ChapterPlateArt({ plate, spec = CHAPTER_PLATES[plate], sizes, className }: { plate: ChapterPlate; spec?: SceneSpec; sizes: string; className: string }) {
+export function ChapterPlateArt({ plate, sizes, className }: { plate: ChapterPlate; sizes: string; className: string }) {
+  const spec = CHAPTER_PLATES[plate]
   return (
     <div className={`ch-plate-wrap ${className}`}>
       <Plate spec={spec} sizes={sizes} priority className="ch-plate-wrap__stage" />

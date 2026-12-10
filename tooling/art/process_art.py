@@ -16,7 +16,6 @@ PAINTINGS = {
     'zurbaran': ('zurbaran.jpg', (0.0, 0.0, 1.0, 0.9), (700, 1200)),
     'athens': ('athens.jpg', (0.07, 0.03, 0.93, 0.79), (900, 1600)),
     'botticelli': ('botticelli.jpg', (0.0, 0.0, 1.0, 1.0), (900, 1600)),
-    'rembrandt': ('rembrandt.jpg', (0.0, 0.0, 1.0, 1.0), (900, 1600)),
     'jerome': ('jerome.jpg', (0.0, 0.0, 1.0, 1.0), (900, 1600)),
 }
 DRAWINGS = {

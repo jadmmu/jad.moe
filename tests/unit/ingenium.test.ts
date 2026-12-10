@@ -11,7 +11,7 @@ import { COMPOSITIONS, captionFor } from '../../src/index/composition/compositio
 import { PLATES } from '../../src/index/composition/plates.ts'
 import { naca4 } from '../../src/index/composition/geometry.ts'
 import { LEGACY_ALIASES, pathFor, resolvePath } from '../../src/app/routes.ts'
-import { CHAPTER_PLATES, HOME_SCENE, WRITING_CANDIDATES, creditOf } from '../../src/index/scene/specs.ts'
+import { CHAPTER_PLATES, HOME_SCENE, creditOf } from '../../src/index/scene/specs.ts'
 import { currentResearch } from '../../src/content/research.ts'
 
 const pub = (url: string) => path.resolve(import.meta.dirname, '../../public', `.${url}`)
@@ -47,8 +47,7 @@ describe('artwork manifest', () => {
 })
 
 describe('scene specs', () => {
-  const candidates = Object.values(WRITING_CANDIDATES).flatMap((c) => [c.home, c.plate])
-  const all = [...new Set([...Object.values(HOME_SCENE), ...Object.values(CHAPTER_PLATES), ...candidates])]
+  const all = [...Object.values(HOME_SCENE), ...Object.values(CHAPTER_PLATES)]
 
   it('points every spec at a real artwork with a credit', () => {
     for (const spec of all) {

@@ -1,6 +1,6 @@
 import { ARTWORKS, type ArtworkId, type ArtworkVariant } from '../../content/artworks.ts'
 
-export type PlateId = Exclude<ArtworkId, 'rembrandt' | 'jerome'> | 'atlanticus-paper'
+export type PlateId = Exclude<ArtworkId, 'jerome'> | 'atlanticus-paper'
 
 export type PlateClip = 'skew' | 'skew-reverse' | 'lunette' | 'arch'
 

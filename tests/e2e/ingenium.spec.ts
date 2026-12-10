@@ -40,7 +40,7 @@ test.describe('artwork loading', () => {
       About: 'Ribera · Archimedes',
       Projects: 'Velázquez · Apollo in the Forge of Vulcan',
       Research: 'Leonardo · Studies of water',
-      Writings: 'Raphael · The School of Athens',
+      Writings: 'Caravaggio · Saint Jerome Writing · c. 1605–06',
       Contact: 'Zurbarán · Saint Francis in Meditation',
     }
     await page.goto('/')
@@ -232,23 +232,11 @@ test.describe('academic identity', () => {
   })
 })
 
-test.describe('Writings artwork candidates', () => {
-  const candidates: readonly [string, string][] = [
-    ['rembrandt', 'Rembrandt · Philosopher in Meditation · 1632'],
-    ['jerome', 'Caravaggio · Saint Jerome Writing · c. 1605–06'],
-  ]
-  for (const [id, credit] of candidates) {
-    test(`?writings=${id} previews the candidate on home and in the chapter`, async ({ page }) => {
-      await page.goto(`/?writings=${id}`)
-      await menuLink(page, 'Writings').hover()
-      await expect(page.locator('[data-credit]')).toContainText(credit)
-      await page.goto(`/blog.html?writings=${id}`)
-      await expect(page.locator('.ch-plate-wrap__credit')).toHaveText(credit)
-    })
-  }
-
-  test('without the parameter the current artwork is unchanged', async ({ page }) => {
-    await page.goto('/blog.html')
-    await expect(page.locator('.ch-plate-wrap__credit')).toContainText('Raphael')
-  })
+test('Writings uses Caravaggio and ignores the retired candidate parameter', async ({ page }) => {
+  await page.goto('/blog.html?writings=rembrandt')
+  await expect(page.locator('.ch-plate-wrap__credit')).toHaveText('Caravaggio · Saint Jerome Writing · c. 1605–06')
+  await page.goto('/?writings=athens')
+  await menuLink(page, 'Writings').hover()
+  await expect(page.locator('[data-credit]')).toContainText('Caravaggio · Saint Jerome Writing')
+  expect((await page.request.get('/art/rembrandt-1600.webp')).status()).toBe(404)
 })
