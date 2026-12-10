@@ -33,7 +33,8 @@ async function measure(page: Page) {
       const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
       const lum = (r: number, gg: number, b: number) => 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b)
       return boxes.map((x) => {
-        const [l = 0, t = 0, w = 1, h = 1] = x.r.map(Math.round)
+        const k = c.width / innerWidth
+        const [l = 0, t = 0, w = 1, h = 1] = x.r.map((v) => Math.round(v * k))
         const d = g.getImageData(Math.max(0, l), Math.max(0, t), Math.max(1, Math.min(w, c.width - l)), Math.max(1, Math.min(h, c.height - t))).data
         const ls: number[] = []
         for (let i = 0; i < d.length; i += 4) ls.push(lum(d[i]!, d[i + 1]!, d[i + 2]!))

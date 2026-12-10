@@ -151,7 +151,7 @@ export const CHAPTER_PLATES = {
     scale: 1.02,
     tone: 'brightness(0.96) contrast(1.1)',
     mask: edges(fade('to top', 0, 46), fade('to right', 0, 18), fade('to top right', 0, 42), fade('to bottom', 0, 22)),
-    maskMobile: edges(fade('to top', 0, 58), fade('to top right', 0, 36), fade('to bottom', 14, 50)),
+    maskMobile: edges(fade('to top', 0, 58), fade('to top right', 0, 36), fade('to bottom', 16, 54)),
     reveal: 'light',
     origin: '18% 14%',
   },
