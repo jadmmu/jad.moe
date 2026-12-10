@@ -48,7 +48,7 @@ Every appearance of a painting is a `SceneSpec` (`src/index/scene/specs.ts`):
 |---|---|
 | `focus` / `focusMobile` | `object-position` per breakpoint |
 | `scale` | crop by scaling within the mask |
-| `tone` | CSS filter; kept close to neutral (`contrast(1.04)`, Athens `brightness(.86)`) |
+| `tone` | CSS filter; kept close to neutral (`contrast(1.04)`, Saint Jerome `brightness(.96) contrast(1.1)`) |
 | `mask` / `maskMobile` | stacked linear/radial gradients, intersected; this is the only edge treatment |
 | `reveal` | `light` (paintings) or `draw` (ink drawings) |
 | `ink` | stroke colour for drawings |

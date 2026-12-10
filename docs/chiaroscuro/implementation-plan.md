@@ -33,7 +33,7 @@ Reveal grammar: the outgoing work dims (opacity, `fast`); the incoming one light
 | I About | the scholar | Text column left; Ribera portrait right, sticky, dissolving left. |
 | II Projects | the workshop | Low forge band; ledger index with filter; detail pages without artwork. |
 | III Research | the manuscript | Leonardo water studies as lit line; stage-labelled lines of inquiry; captioned schematic figure. |
-| IV Writings | the library | Raphael band; essays grouped by year; quiet article pages. |
+| IV Writings | the library | Caravaggio band (*Saint Jerome Writing*); essays grouped by year; quiet article pages. |
 | V Contact | correspondence | Zurbarán hands; address as the subject; channel list. |
 
 Interests and Reports are appendices of Chapter III and share its treatment.

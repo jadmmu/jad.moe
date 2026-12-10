@@ -43,9 +43,26 @@ The academic facts live in one object, `academic` in `src/content/about.ts`. “
   - It stays unlinked.
 - Historical articles were not edited. The résumé PDF was not touched.
 
-## Writings artwork candidates
+## Writings artwork
 
-Both are staged, neither is selected. Raphael remains live. Preview with `?writings=rembrandt` or `?writings=jerome` on `/` (hover Writings) and `/blog.html`. Selection is one line: `WRITING_ART` in `src/index/scene/specs.ts`. After choosing, delete the other candidate, the `?writings=` hook and its screenshot entries.
+Selected: Caravaggio, *Saint Jerome Writing*. It is the only Writings artwork on the home scene and the chapter band. The `?writings=` preview switch is removed, and the parameter is now ignored.
+
+- **Raphael.** *The School of Athens* still ships, because the Studiolo · Philosophia composition uses it. It is no longer a Writings artwork.
+- **Rembrandt.** Its assets, registry entry and pipeline entry were removed from the build. They are reserved as a reference for the future Philosophia interior (see `docs/ingenium/immersive-direction.md`).
+- **Archive.** The three-way study (switch, Rembrandt assets, specs) is kept at tag `archive/writings-candidates` (6e2ceef). The comparison screenshots stay in `writings-candidates/`.
+- **Build check.** `verify-dist` now fails if `dist/art` holds a file that no registered artwork references.
+
+**Provenance.** Rechecked through the Commons API on 2026-12-09:
+- File: `Caravaggio_-_Saint_Jerome_-_Galleria_Borghese.jpg`, 4000×2914.
+- Metadata: Artist "Caravaggio"; LicenseShortName "Public domain"; Copyrighted false; Credit links to the Galleria Borghese collection entry (`collezionegalleriaborghese.it/opere/san-girolamo`).
+- Date: Commons gives 1606; the museum and the literature give 1605–06, which the credit line uses as “c. 1605–06”.
+
+**Contrast over the artwork.** `tests/e2e/art-contrast.spec.ts` captures the page with text made transparent. For each text box it takes the 95th-percentile luminance of the painting behind the text, then requires WCAG AA against the text colour. It covers the home Writings state and the chapter band at 1440 and 390.
+- Two failures were found and fixed by adjusting masks only; composition, focal points, tone and reveal are unchanged.
+- **Home, desktop:** “Natural Science” over the skull measured 3.38:1. The left fade was moved from `0–26%` to `6–36%`; it now measures 5.11:1.
+- **Chapter, 390:** the credit over Jerome's head measured 1.81:1, and “Chapter IV” 4.49:1. The mobile top fade was moved to `14–50%` and the bottom fade to `0–58%`; they now measure 4.74:1 and above.
+
+### Candidate comparison (archived)
 
 | | Rembrandt, *Philosopher in Meditation*, 1632 | Caravaggio, *Saint Jerome Writing*, c. 1605–06 |
 |---|---|---|
@@ -58,7 +75,7 @@ Both are staged, neither is selected. Raphael remains live. Preview with `?writi
 | Reveal | light settle from the window (`origin 28% 46%`) | light settle from the upper-left source (`origin 18% 14%`) |
 | Files | `rembrandt-900.webp` 47 KB, `-1600` 122 KB | `jerome-900.webp` 15 KB, `-1600` 41 KB |
 
-Observations, not a selection:
+Observations at the time of review:
 
 - **Caravaggio** has a black ground, a single raking light, and horizontal action across the band. It reads as part of the same series as Zurbarán and Ribera.
 - **Rembrandt** has the stronger subject for a library, plus the window light. The reproduction's colour needs more correction, and the spiral stair competes with the figure at desktop width.

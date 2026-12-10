@@ -27,10 +27,10 @@ Each Studiolo page renders the domain's name, verb, subjects, and its planned en
 
 ### I · Philosophia: a classical study
 
-A monumental room after Raphael's Stanza della Segnatura and the depth of Zurbarán's interiors: barrel vault, a single high light source, books and a writing desk.
+A monumental room after Raphael's Stanza della Segnatura and the depth of Zurbarán's interiors: barrel vault, a single high light source, books and a writing desk. Reserved reference: Rembrandt's *Philosopher in Meditation* (1632) for the window light falling across a dark interior and the spiral stair as a vertical path (see `docs/ingenium/artwork-manifest.md`, “Reserved, not shipped”).
 
 - Content: essays and future philosophy writing; Interests' Philosophia subjects. Today there are no philosophy essays, so the room should open with that stated, not with placeholder text.
-- Interaction: the vanishing-point construction from the Writings overlay becomes the camera rig; selecting an essay dollies toward the desk.
+- Interaction: the vanishing-point construction from the Philosophia preview becomes the camera rig; selecting an essay dollies toward the desk.
 - Rendering: baked lighting, one shadowed key light, low-poly architecture with painted textures derived from the School of Athens plate; no real-time GI.
 
 ### II · Mechanica: the workshop

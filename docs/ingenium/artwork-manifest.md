@@ -6,7 +6,7 @@ All reproductions were downloaded once from Wikimedia Commons on 2026-12-08 usin
 
 ## Rights basis
 
-All eight works are two-dimensional and their authors died more than 400 years ago. Commons tags each file "Public domain" (PD-Art: a faithful photographic reproduction of a public-domain 2D work attracts no new copyright under US law, *Bridgeman v. Corel*, 1999). Some holding institutions assert reproduction rights under other jurisdictions' rules; no institution's own image server was used.
+All nine works are two-dimensional and their authors died more than 400 years ago. Commons tags each file "Public domain" (PD-Art: a faithful photographic reproduction of a public-domain 2D work attracts no new copyright under US law, *Bridgeman v. Corel*, 1999). Some holding institutions assert reproduction rights under other jurisdictions' rules; no institution's own image server was used.
 
 ## Works
 
@@ -15,11 +15,16 @@ All eight works are two-dimensional and their authors died more than 400 years a
 | `forge` | Diego Velázquez | Apollo in the Forge of Vulcan | 1630 | Museo Nacional del Prado | `Velázquez - La Fragua de Vulcano (Museo del Prado, 1630).jpg` | Public domain | `/art/forge-{900,1600}.webp` (left 64% crop) | Colour, brightness 0.9, bottom fade | Home; Studiolo · Mechanica preview |
 | `ribera` | Jusepe de Ribera | Archimedes | c. 1630 | Prado (P001120) | `Ribera - Arquímedes, P001120.jpg` | Public domain | `/art/ribera-{700,1200}.webp` (1.4% border trimmed) | Colour, longer fade | About |
 | `zurbaran` | Francisco de Zurbarán | Saint Francis in Meditation | 1635–39 | The National Gallery, London | `Francisco de Zurbarán 053.jpg` | Public domain | `/art/zurbaran-{700,1200}.webp` (top 90%) | Colour, untouched, clipped to the arch opening | Contact |
-| `athens` | Raphael | The School of Athens | 1509–11 | Stanza della Segnatura, Vatican | `"The School of Athens" by Raffaello Sanzio da Urbino.jpg` | Public domain | `/art/athens-{900,1600}.webp` (fresco field, frame removed) | Colour, brightness 0.78, lunette clip | Writings, articles; Studiolo · Philosophia preview |
+| `athens` | Raphael | The School of Athens | 1509–11 | Stanza della Segnatura, Vatican | `"The School of Athens" by Raffaello Sanzio da Urbino.jpg` | Public domain | `/art/athens-{900,1600}.webp` (fresco field, frame removed) | Colour, brightness 0.78, lunette clip | Studiolo · Philosophia preview |
+| `jerome` | Michelangelo Merisi da Caravaggio | Saint Jerome Writing | c. 1605–06 | Galleria Borghese, Rome | `Caravaggio - Saint Jerome - Galleria Borghese.jpg` (credit: Galleria Borghese collection) | Public domain | `/art/jerome-{900,1600}.webp` (full field) | Colour, brightness 0.96, contrast 1.1, edge fades | Writings (home scene and chapter band) |
 | `water` | Leonardo da Vinci | Studies of water, and a seated old man (RCIN 912579) | c. 1510–13 | Royal Collection Trust | `Leonardo da Vinci - RCIN 912579, Recto Studies of water, and a seated old man.jpg` | Public domain | `/art/water-{ink,paper}-{900,1600}.webp` | Ink extracted to an alpha mask, tinted `--dv-art-line` | Research, Interests; Studiolo · Scientia preview |
 | `birds` | Leonardo da Vinci | Codex on the Flight of Birds (page) | c. 1505 | Biblioteca Reale, Turin | `Leonardo da vinci, Codex on the flight of birds.jpg` | Public domain | `/art/birds-{ink,paper}-800.webp` | Ink mask | Projects |
 | `atlanticus` | Leonardo da Vinci | Codex Atlanticus, f. 1069 recto | c. 1482 | Biblioteca Ambrosiana, Milan | `Codex Atlanticus f1069 recto.png` | Public domain | `/art/atlanticus-{ink,paper}-{900,1600}.webp` | Ink mask (paper variant used only by exploration A) | Reports |
 | `botticelli` | Sandro Botticelli | Chart of Hell | c. 1480–90 | Biblioteca Apostolica Vaticana | `Sandro Botticelli - La Carte de l'Enfer.jpg` | Public domain | `/art/botticelli-{900,1600}.webp` | Colour, brightness 0.74 | 404 page |
+
+## Reserved, not shipped
+
+Rembrandt, *Philosopher in Meditation*, 1632, Musée du Louvre (INV 1740). Commons `Rembrandt Harmensz. van Rijn 038.jpg` (The Yorck Project, PD-Art), 2024×1735. It was evaluated as a Writings candidate and is reserved as a reference for the Philosophia interior. Its derivatives and pipeline entry are at tag `archive/writings-candidates`. The Louvre photograph on Commons (`Rembrandt-Philosophe en méditation-1632-Louvre.jpg`) is CC BY 3.0 and must not be used.
 
 Commons metadata notes worth keeping:
 
