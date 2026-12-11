@@ -85,6 +85,31 @@ test.describe('downloads', () => {
     })
   }
 
+  test('head points at the Stirner icons and the current homepage embed', async ({ page, request }) => {
+    await page.goto('/')
+    const icons = await page.locator('link[rel="icon"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(icons).toEqual(['/favicon.ico', '/identity/favicon-32.png', '/identity/favicon-192.png'])
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content')
+    expect(og).toBe('https://jad.moe/banners/chiaroscuro.jpg')
+    for (const href of [...icons, new URL(og!).pathname]) {
+      const response = await request.get(href!)
+      expect(response.status()).toBe(200)
+      expect(response.headers()['content-type']).toMatch(/^image\//)
+    }
+  })
+
+  test('the page scrolls without a visible scrollbar', async ({ page }) => {
+    await page.goto('/blog.html')
+    const metrics = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollHeight > innerHeight,
+      gap: innerWidth - document.documentElement.clientWidth,
+      style: getComputedStyle(document.documentElement).scrollbarWidth,
+    }))
+    expect(metrics).toEqual({ overflow: true, gap: 0, style: 'none' })
+    await page.mouse.wheel(0, 600)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+  })
+
   test('CNAME is published at the root', async ({ request }) => {
     expect((await (await request.get('/CNAME')).text()).trim()).toBe('jad.moe')
   })

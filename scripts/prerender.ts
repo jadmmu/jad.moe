@@ -48,7 +48,7 @@ function collectAssets(manifest: Manifest, keys: readonly string[]) {
 }
 
 const CRITICAL_FONTS = [/^cormorant-garamond-latin-wght-normal-.+\.woff2$/]
-const SOCIAL_IMAGE = 'https://jad.moe/banners/abanner.jpg'
+const SOCIAL_IMAGE = 'https://jad.moe/banners/chiaroscuro.jpg'
 
 function head(target: PrerenderTarget, manifest: Manifest, fonts: readonly string[]): string {
   const { css, js } = collectAssets(manifest, target.modules)
@@ -64,6 +64,7 @@ function head(target: PrerenderTarget, manifest: Manifest, fonts: readonly strin
     `<meta property="og:image" content="${SOCIAL_IMAGE}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="The jad.moe homepage: Jad Assaf, five chapters, beside Zurbarán’s Saint Francis in Meditation" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     ...fonts.map((f) => `<link rel="preload" as="font" type="font/woff2" href="/${f}" crossorigin />`),
     ...css.map((f) => `<link rel="stylesheet" href="/${f}" />`),

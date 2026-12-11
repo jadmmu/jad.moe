@@ -66,6 +66,7 @@
 
 @layer base {
   html {
+    scrollbar-width: none;
     background: var(--dv-bg);
     color: var(--dv-fg);
     font-family: var(--ch-font-text);
@@ -73,6 +74,10 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   body {
